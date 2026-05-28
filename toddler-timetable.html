@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Hubs Timetable</title>
+<meta name="application-name" content="Family Hubs">
+<meta name="description" content="Bedford Family Hubs toddler session timetable, Summer 2026">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2C2416">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sun: #F5A623;
+    --leaf: #4A9B6F;
+    --sky: #5B9BD5;
+    --blush: #E8756A;
+    --cream: #FDF8F0;
+    --warm-white: #FFFCF7;
+    --ink: #2C2416;
+    --mid: #7A6E60;
+    --light-rule: rgba(44,36,22,0.08);
+    --card-shadow: 0 2px 16px rgba(44,36,22,0.07), 0 1px 4px rgba(44,36,22,0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--cream); color: var(--ink); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+
+  header { background: var(--ink); color: var(--cream); padding: 48px 40px 44px; position: relative; overflow: hidden; }
+  header::before { content: ''; position: absolute; top: -60px; right: -60px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(245,166,35,0.18) 0%, transparent 70%); pointer-events: none; }
+  header::after { content: ''; position: absolute; bottom: -80px; left: 10%; width: 400px; height: 200px; background: radial-gradient(ellipse, rgba(74,155,111,0.12) 0%, transparent 70%); pointer-events: none; }
+  .header-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sun); margin-bottom: 14px; }
+  h1 { font-family: 'Fraunces', serif; font-size: clamp(32px, 5vw, 52px); font-weight: 700; line-height: 1.05; color: var(--warm-white); margin-bottom: 10px; }
+  h1 em { font-style: italic; font-weight: 300; color: var(--sun); }
+  .header-sub { font-size: 14px; color: rgba(253,248,240,0.55); margin-top: 16px; line-height: 1.6; }
+  .header-sub a { color: rgba(253,248,240,0.75); }
+
+  .intro-strip { background: var(--sun); color: var(--ink); padding: 14px 40px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .intro-strip span { opacity: 0.7; font-weight: 300; }
+
+  .key-bar { display: flex; gap: 24px; flex-wrap: wrap; padding: 20px 40px; border-bottom: 1px solid var(--light-rule); font-size: 12px; color: var(--mid); align-items: center; }
+  .key-item { display: flex; align-items: center; gap: 7px; }
+  .key-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  main { padding: 32px 40px 60px; max-width: 1100px; }
+
+  .day-block { margin-bottom: 48px; animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .day-block:nth-child(1) { animation-delay: 0.05s; }
+  .day-block:nth-child(2) { animation-delay: 0.10s; }
+  .day-block:nth-child(3) { animation-delay: 0.15s; }
+  .day-block:nth-child(4) { animation-delay: 0.20s; }
+  .day-block:nth-child(5) { animation-delay: 0.25s; }
+  .day-block:nth-child(6) { animation-delay: 0.30s; }
+  .day-block:nth-child(7) { animation-delay: 0.35s; }
+  .day-block:nth-child(8) { animation-delay: 0.40s; }
+
+  .day-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+  .day-name { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 600; color: var(--ink); }
+  .day-count { font-size: 12px; color: var(--mid); font-weight: 300; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+
+  .card {
+    background: var(--warm-white);
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: var(--card-shadow);
+    border-left: 4px solid var(--leaf);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(44,36,22,0.11), 0 2px 6px rgba(44,36,22,0.06); }
+  .card.type-toddler { border-left-color: var(--leaf); }
+  .card.type-both    { border-left-color: var(--sun); }
+  .card.type-special { border-left-color: var(--blush); }
+
+  .tap-hint { position: absolute; top: 14px; right: 14px; font-size: 10px; color: var(--mid); opacity: 0.5; }
+
+  .card-type-badge { display: inline-block; font-size: 9px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 7px; border-radius: 20px; margin-bottom: 9px; }
+  .badge-toddler { background: rgba(74,155,111,0.12); color: var(--leaf); }
+  .badge-both    { background: rgba(245,166,35,0.15); color: #c47f0a; }
+  .badge-special { background: rgba(232,117,106,0.12); color: var(--blush); }
+
+  .card-name { font-family: 'Fraunces', serif; font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 8px; line-height: 1.25; }
+
+  .card-meta { display: flex; flex-direction: column; gap: 5px; }
+  .meta-row { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--mid); line-height: 1.4; }
+  .meta-icon { font-size: 13px; flex-shrink: 0; width: 16px; text-align: center; }
+  .meta-row a { color: var(--sky); text-decoration: none; font-weight: 400; border-bottom: 1px solid rgba(91,155,213,0.3); transition: color 0.15s, border-color 0.15s; }
+  .meta-row a:hover { color: #3a7ab5; border-color: #3a7ab5; }
+  .meta-row strong { color: var(--ink); font-weight: 500; }
+
+  .freq-tag { display: inline-block; font-size: 10px; background: rgba(44,36,22,0.06); color: var(--mid); padding: 1px 7px; border-radius: 10px; margin-top: 4px; font-weight: 400; }
+  .freq-tag.term   { background: rgba(74,155,111,0.1); color: var(--leaf); }
+  .freq-tag.weekly { background: rgba(91,155,213,0.1); color: var(--sky); }
+  .freq-tag.monthly { background: rgba(245,166,35,0.12); color: #c47f0a; }
+
+  .booking-note { font-size: 11px; font-weight: 500; color: var(--blush); margin-top: 7px; padding: 5px 9px; background: rgba(232,117,106,0.07); border-radius: 6px; }
+
+  .closure-notice { background: var(--blush); color: white; border-radius: 10px; padding: 14px 20px; margin-bottom: 32px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+
+  footer { background: var(--ink); color: rgba(253,248,240,0.5); font-size: 12px; padding: 28px 40px; line-height: 1.8; }
+  footer a { color: rgba(253,248,240,0.7); }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(44,36,22,0.55);
+    backdrop-filter: blur(3px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--warm-white);
+    border-radius: 16px;
+    padding: 28px 28px 24px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(44,36,22,0.25);
+    position: relative;
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: none; } }
+  .modal-badge { display: inline-block; font-size: 9px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; margin-bottom: 10px; }
+  .modal-title { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 12px; line-height: 1.2; }
+  .modal-desc { font-size: 14px; color: var(--mid); line-height: 1.65; margin-bottom: 16px; }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: rgba(44,36,22,0.07); border: none; border-radius: 50%;
+    width: 30px; height: 30px; font-size: 16px; cursor: pointer; color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: rgba(44,36,22,0.14); }
+
+  @media (max-width: 600px) {
+    header, main, .key-bar, .intro-strip, footer { padding-left: 20px; padding-right: 20px; }
+    .cards { grid-template-columns: 1fr; }
+    h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+    <span class="modal-badge" id="modal-badge"></span>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-desc" id="modal-desc"></div>
+  </div>
+</div>
+
+<header>
+  <div class="header-eyebrow">Bedford Best Start Family Hubs</div>
+  <h1>Summer Timetable<br><em>for little ones</em></h1>
+  <p class="header-sub">
+    13 April – 17 July 2026 &nbsp;·&nbsp; Toddler & family-friendly sessions<br>
+    <a href="tel:03003230245">0300 323 0245</a> &nbsp;·&nbsp; <a href="mailto:familyhubs@bedford.gov.uk">familyhubs@bedford.gov.uk</a>
+  </p>
+</header>
+
+<div class="intro-strip">
+  🌟 All sessions are <strong style="font-weight:600">free drop-in</strong> unless marked otherwise
+  <span>· Tap any card for more info · Sessions stop entry when at capacity</span>
+</div>
+
+<div class="key-bar">
+  <strong style="font-size:12px; color:var(--ink);">Session type</strong>
+  <div class="key-item"><div class="key-dot" style="background:var(--leaf)"></div> Toddlers (walking+)</div>
+  <div class="key-item"><div class="key-dot" style="background:var(--sun)"></div> All ages welcome</div>
+  <div class="key-item"><div class="key-dot" style="background:var(--blush)"></div> Needs booking</div>
+</div>
+
+<main>
+
+  <div class="closure-notice">
+    ⚠️ <strong>Closure Day — Thursday 14 May 2026:</strong> No Family Hubs sessions. Midwife &amp; health appointments run as normal.
+  </div>
+
+  <!-- MONDAY -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-name">Monday</div>
+      <div class="day-count">3 sessions</div>
+    </div>
+    <div class="cards">
+
+      <div class="card type-both" onclick="showModal('Toddlers + siblings','Play &amp; Learn Toddler','These sessions give mobile toddlers the opportunity to stretch their imagination. Learn more about how to support your child\'s learning at home through weekly activities. There is an area for younger siblings at these sessions.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-both">Toddlers + siblings</span>
+        <div class="card-name">Play &amp; Learn Toddler</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕘</span><strong>9:30 – 11:00am</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Lakeview+Village+Hall,+Brooklands+Avenue,+Wixams,+Bedford+MK42+6AB" target="_blank" onclick="event.stopPropagation()">Wixams Pop-Up — Lakeview Village Hall, Brooklands Ave, MK42 6AB</a>
+          </div>
+          <span class="freq-tag term">Term time · Twice/month</span>
+          <div class="meta-row" style="margin-top:4px; font-size:12px"><span class="meta-icon">📅</span>20 Apr · 18 May · 1 Jun · 15 Jun · 6 Jul · 20 Jul</div>
+        </div>
+      </div>
+
+      <div class="card type-toddler" onclick="showModal('Toddlers (walking+)','Play &amp; Learn Toddler','These sessions give mobile toddlers the opportunity to stretch their imagination. Learn more about how to support your child\'s learning at home through weekly activities. There is an area for younger siblings at these sessions.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-toddler">Toddlers (walking+)</span>
+        <div class="card-name">Play &amp; Learn Toddler</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕐</span><strong>1:30 – 2:30pm</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Queens+Park+Family+Hub,+Edward+Road,+Bedford+MK42+9DR" target="_blank" onclick="event.stopPropagation()">Queens Park Hub — Edward Road, MK42 9DR</a>
+          </div>
+          <span class="freq-tag weekly">Weekly</span>
+        </div>
+      </div>
+
+      <div class="card type-both" onclick="showModal('All ages up to 7','Toby\'s Tall Tales','Join in with your child as Toby brings stories to life through reading, actions, puppets, bubbles and more! For children aged up to 7, must be accompanied by an adult.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-both">All ages up to 7</span>
+        <div class="card-name">Toby's Tall Tales</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕝</span><strong>2:30 – 3:15pm</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Queens+Park+Family+Hub,+Edward+Road,+Bedford+MK42+9DR" target="_blank" onclick="event.stopPropagation()">Queens Park Hub — Edward Road, MK42 9DR</a>
+          </div>
+          <span class="freq-tag term">Term time · Weekly</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TUESDAY -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-name">Tuesday</div>
+      <div class="day-count">4 sessions</div>
+    </div>
+    <div class="cards">
+
+      <div class="card type-toddler" onclick="showModal('Toddlers','Play &amp; Learn Toddler','These sessions give mobile toddlers the opportunity to stretch their imagination. Learn more about how to support your child\'s learning at home through weekly activities. There is an area for younger siblings at these sessions.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-toddler">Toddlers</span>
+        <div class="card-name">Play &amp; Learn Toddler</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕘</span><strong>9:30 – 11:00am</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Eastcotts+Family+Hub,+Hillgrounds+Road,+Kempston,+Bedford+MK42+8QH" target="_blank" onclick="event.stopPropagation()">Eastcotts Hub — Hillgrounds Road, Kempston, MK42 8QH</a>
+          </div>
+          <span class="freq-tag term">Term time · Weekly</span>
+        </div>
+      </div>
+
+      <div class="card type-toddler" onclick="showModal('Toddlers','Play &amp; Learn Toddler','These sessions give mobile toddlers the opportunity to stretch their imagination. Learn more about how to support your child\'s learning at home through weekly activities. There is an area for younger siblings at these sessions.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-toddler">Toddlers</span>
+        <div class="card-name">Play &amp; Learn Toddler</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕐</span><strong>1:30 – 2:30pm</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Daisy+Hill+Family+Hub,+Marlborough+Road,+Bedford+MK40+4LE" target="_blank" onclick="event.stopPropagation()">Daisy Hill Hub — Marlborough Road, MK40 4LE</a>
+          </div>
+          <span class="freq-tag weekly">Weekly</span>
+        </div>
+      </div>
+
+      <div class="card type-toddler" onclick="showModal('Toddlers','Play &amp; Learn Toddler','These sessions give mobile toddlers the opportunity to stretch their imagination. Learn more about how to support your child\'s learning at home through weekly activities. There is an area for younger siblings at these sessions.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-toddler">Toddlers</span>
+        <div class="card-name">Play &amp; Learn Toddler</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕐</span><strong>1:30 – 3:00pm</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Pine+Cones+Family+Hub,+Slade+Walk,+Bedford+MK41+7SA" target="_blank" onclick="event.stopPropagation()">Pine Cones Hub — Slade Walk, MK41 7SA</a>
+          </div>
+          <span class="freq-tag term">Term time · Weekly</span>
+        </div>
+      </div>
+
+      <div class="card type-both" onclick="showModal('All ages up to 7','Toby\'s Tall Tales','Join in with your child as Toby brings stories to life through reading, actions, puppets, bubbles and more! For children aged up to 7, must be accompanied by an adult.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-both">All ages up to 7</span>
+        <div class="card-name">Toby's Tall Tales</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕝</span><strong>2:30 – 3:15pm</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Eastcotts+Family+Hub,+Hillgrounds+Road,+Kempston,+Bedford+MK42+8QH" target="_blank" onclick="event.stopPropagation()">Eastcotts Hub — Hillgrounds Road, Kempston, MK42 8QH</a>
+          </div>
+          <span class="freq-tag term">Term time · Weekly</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- WEDNESDAY -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-name">Wednesday</div>
+      <div class="day-count">2 sessions</div>
+    </div>
+    <div class="cards">
+
+      <div class="card type-toddler" onclick="showModal('Toddlers','Play &amp; Learn Toddler','These sessions give mobile toddlers the opportunity to stretch their imagination. Learn more about how to support your child\'s learning at home through weekly activities. There is an area for younger siblings at these sessions.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-toddler">Toddlers</span>
+        <div class="card-name">Play &amp; Learn Toddler</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕘</span><strong>9:30 – 10:30am</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=St+Mary%27s+Church+Hall,+Church+Lane,+Goldington,+Bedford+MK41+0AN" target="_blank" onclick="event.stopPropagation()">Goldington Pop-Up — St Mary's Church Hall, Church Lane, MK41 0AN</a>
+          </div>
+          <span class="freq-tag weekly">Weekly</span>
+        </div>
+      </div>
+
+      <div class="card type-toddler" onclick="showModal('Toddlers','Play &amp; Learn Toddler','These sessions give mobile toddlers the opportunity to stretch their imagination. Learn more about how to support your child\'s learning at home through weekly activities. There is an area for younger siblings at these sessions.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-toddler">Toddlers</span>
+        <div class="card-name">Play &amp; Learn Toddler</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕥</span><strong>10:30am – 12:00pm</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Cherry+Trees+Family+Hub,+Hawkins+Road,+Bedford+MK42+9LS" target="_blank" onclick="event.stopPropagation()">Cherry Trees Hub — Hawkins Road, MK42 9LS</a>
+          </div>
+          <span class="freq-tag weekly">Weekly</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- THURSDAY -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-name">Thursday</div>
+      <div class="day-count">4 sessions</div>
+    </div>
+    <div class="cards">
+
+      <div class="card type-toddler" onclick="showModal('Toddlers','Play &amp; Learn Toddler','These sessions give mobile toddlers the opportunity to stretch their imagination. Learn more about how to support your child\'s learning at home through weekly activities. There is an area for younger siblings at these sessions.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-toddler">Toddlers</span>
+        <div class="card-name">Play &amp; Learn Toddler</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕘</span><strong>9:00 – 10:30am</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Cherry+Trees+Family+Hub,+Hawkins+Road,+Bedford+MK42+9LS" target="_blank" onclick="event.stopPropagation()">Cherry Trees Hub — Hawkins Road, MK42 9LS</a>
+          </div>
+          <span class="freq-tag weekly">Weekly</span>
+        </div>
+      </div>
+
+      <div class="card type-toddler" onclick="showModal('Toddlers','Play &amp; Learn Toddler','These sessions give mobile toddlers the opportunity to stretch their imagination. Learn more about how to support your child\'s learning at home through weekly activities. There is an area for younger siblings at these sessions.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-toddler">Toddlers</span>
+        <div class="card-name">Play &amp; Learn Toddler</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕥</span><strong>10:30am – 12:00pm</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Eastcotts+Family+Hub,+Hillgrounds+Road,+Kempston,+Bedford+MK42+8QH" target="_blank" onclick="event.stopPropagation()">Eastcotts Hub — Hillgrounds Road, Kempston, MK42 8QH</a>
+          </div>
+          <span class="freq-tag weekly">Weekly</span>
+        </div>
+      </div>
+
+      <div class="card type-toddler" onclick="showModal('Toddlers','Play &amp; Learn Toddler','These sessions give mobile toddlers the opportunity to stretch their imagination. Learn more about how to support your child\'s learning at home through weekly activities. There is an area for younger siblings at these sessions.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-toddler">Toddlers</span>
+        <div class="card-name">Play &amp; Learn Toddler</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕐</span><strong>1:30 – 2:45pm</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Wootton+Community+Centre,+Harris+Way,+Wootton,+Bedford+MK43+9FZ" target="_blank" onclick="event.stopPropagation()">Wootton Pop-Up — Community Centre, Harris Way, MK43 9FZ</a>
+          </div>
+          <span class="freq-tag term">Term time · Once/month</span>
+          <div class="meta-row" style="margin-top:4px; font-size:12px"><span class="meta-icon">📅</span>16 Apr · 21 May · 18 Jun · 16 Jul</div>
+        </div>
+      </div>
+
+      <div class="card type-toddler" onclick="showModal('Toddlers (18 months+)','Little Pretenders','Enjoy time with your children in themed areas like home corner, shop, café and dress-up, sparking imagination and boosting language and social skills. Suitable for children 18 months plus, but younger siblings welcome.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-toddler">Toddlers (18 months+)</span>
+        <div class="card-name">Little Pretenders</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕐</span><strong>1:30 – 3:00pm</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Cherry+Trees+Family+Hub,+Hawkins+Road,+Bedford+MK42+9LS" target="_blank" onclick="event.stopPropagation()">Cherry Trees Hub — Hawkins Road, MK42 9LS</a>
+          </div>
+          <span class="freq-tag weekly">Weekly</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FRIDAY -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-name">Friday</div>
+      <div class="day-count">4 sessions</div>
+    </div>
+    <div class="cards">
+
+      <div class="card type-both" onclick="showModal('Families with young children','Springfield Chat &amp; Play','A friendly drop-in play session at Springfield Primary School. Family Hubs Community Link Workers attend monthly to provide advice and support.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-both">Families with young children</span>
+        <div class="card-name">Springfield Chat &amp; Play</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕘</span><strong>9:00 – 10:30am</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Springfield+Primary+School,+Bedford" target="_blank" onclick="event.stopPropagation()">Springfield Primary School, Bedford</a>
+          </div>
+          <span class="freq-tag term">Term time · Twice/month</span>
+          <div class="meta-row" style="margin-top:4px; font-size:12px"><span class="meta-icon">📅</span>17 Apr · 1 May · 15 May · 5 Jun · 19 Jun</div>
+        </div>
+      </div>
+
+      <div class="card type-special" onclick="showModal('Bookable — SEND-friendly','Quiet Stay &amp; Play','A calmer, quieter play session designed for children who benefit from a less stimulating environment. Must be booked in advance — please call 0300 323 0245.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-special">Bookable — SEND-friendly</span>
+        <div class="card-name">Quiet Stay &amp; Play</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕘</span><strong>9:30 – 10:30am</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Queens+Park+Family+Hub,+Edward+Road,+Bedford+MK42+9DR" target="_blank" onclick="event.stopPropagation()">Queens Park Hub — Edward Road, MK42 9DR</a>
+          </div>
+          <span class="freq-tag term">Term time · Weekly</span>
+          <div class="booking-note">📞 Must book in advance — call 0300 323 0245</div>
+        </div>
+      </div>
+
+      <div class="card type-both" onclick="showModal('All ages up to 7','Toby\'s Tall Tales','Join in with your child as Toby brings stories to life through reading, actions, puppets, bubbles and more! For children aged up to 7, must be accompanied by an adult.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-both">All ages up to 7</span>
+        <div class="card-name">Toby's Tall Tales</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕥</span><strong>10:30 – 11:15am</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Eastcotts+Family+Hub,+Hillgrounds+Road,+Kempston,+Bedford+MK42+8QH" target="_blank" onclick="event.stopPropagation()">Eastcotts Hub — Hillgrounds Road, Kempston, MK42 8QH</a>
+          </div>
+          <span class="freq-tag term">Term time · Weekly</span>
+        </div>
+      </div>
+
+      <div class="card type-special" onclick="showModal('Bookable — SEND-friendly','Quiet Stay &amp; Play','A calmer, quieter play session designed for children who benefit from a less stimulating environment. Must be booked in advance — please call 0300 323 0245.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-special">Bookable — SEND-friendly</span>
+        <div class="card-name">Quiet Stay &amp; Play</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕚</span><strong>11:00am – 12:00pm</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Eastcotts+Family+Hub,+Hillgrounds+Road,+Kempston,+Bedford+MK42+8QH" target="_blank" onclick="event.stopPropagation()">Eastcotts Hub — Hillgrounds Road, Kempston, MK42 8QH</a>
+          </div>
+          <span class="freq-tag term">Term time · Weekly</span>
+          <div class="booking-note">📞 Must book in advance — call 0300 323 0245</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SATURDAY -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-name">Saturday</div>
+      <div class="day-count">3 sessions</div>
+    </div>
+    <div class="cards">
+
+      <div class="card type-both" onclick="showModal('All young children','Family Stay &amp; Play','Come and join us on a Saturday morning, with lots of fun activities for you and your children to enjoy as well as a light snack. Learn more about how to support your child\'s learning at home through weekly activities.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-both">All young children</span>
+        <div class="card-name">Family Stay &amp; Play</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕙</span><strong>10:00 – 11:30am</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Queens+Park+Family+Hub,+Edward+Road,+Bedford+MK42+9DR" target="_blank" onclick="event.stopPropagation()">Queens Park Hub — Edward Road, MK42 9DR</a>
+          </div>
+          <span class="freq-tag monthly">4th Saturday of the month</span>
+          <div class="meta-row" style="margin-top:4px; font-size:12px"><span class="meta-icon">📅</span>25 Apr · 23 May · 27 Jun</div>
+        </div>
+      </div>
+
+      <div class="card type-both" onclick="showModal('Under 5s with dads, grandads &amp; uncles','Dad\'s Group','Calling all dads, grandads and uncles — come and join our under 5s Saturday play sessions. There will be lots of fun activities for you and your children to enjoy, as well as a snack and bacon sandwiches (veggie option available).')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-both">Under 5s with dads/grandads/uncles</span>
+        <div class="card-name">Dad's Group</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕙</span><strong>10:00 – 11:30am</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Daisy+Hill+Family+Hub,+Marlborough+Road,+Bedford+MK40+4LE" target="_blank" onclick="event.stopPropagation()">Daisy Hill Hub — Marlborough Road, MK40 4LE</a>
+          </div>
+          <span class="freq-tag monthly">2nd Saturday of the month</span>
+          <div class="meta-row" style="margin-top:4px; font-size:12px"><span class="meta-icon">📅</span>9 May · 13 Jun · 11 Jul</div>
+        </div>
+      </div>
+
+      <div class="card type-special" onclick="showModal('Bookable · Up to 11 years','The Good Life Garden','Spend time with your children in our community garden! Learn to grow your own food and flowers, look for wildlife and explore the outdoors together. Sessions run every Saturday in term time. Free but bookable.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-special">Bookable · Up to 11 years</span>
+        <div class="card-name">The Good Life Garden</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕙</span><strong>10:00 – 11:30am</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Queens+Park+Family+Hub,+Edward+Road,+Bedford+MK42+9DR" target="_blank" onclick="event.stopPropagation()">Queens Park Hub — Edward Road, MK42 9DR</a>
+          </div>
+          <span class="freq-tag term">Every Saturday, term time</span>
+          <div class="booking-note">Free but bookable</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BOOKABLE COURSES -->
+  <div class="day-block">
+    <div class="day-header">
+      <div class="day-name" style="font-size:22px;">Bookable Courses &amp; Workshops</div>
+      <div class="day-count">Toddler-relevant</div>
+    </div>
+    <div class="cards">
+
+      <div class="card type-special" onclick="showModal('Bookable · 6 weeks · £12.75 + booking fee','Disco Tots','Does your child love to dance? Join us for fun filled sessions where little ones and grown ups can hit the dance floor together and enjoy a lively mix of family friendly tunes. It\'s the perfect chance for children to move, groove and burn off some energy — with six weeks of sessions (and glow sticks) included for the price.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-special">Bookable · 6 weeks · £12.75</span>
+        <div class="card-name">Disco Tots 🕺</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕐</span><strong>1:30 – 2:30pm · Saturdays</strong></div>
+          <div class="meta-row"><span class="meta-icon">📍</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Queens+Park+Family+Hub,+Edward+Road,+Bedford+MK42+9DR" target="_blank" onclick="event.stopPropagation()">Queens Park Hub — Edward Road, MK42 9DR</a>
+          </div>
+          <div class="meta-row" style="margin-top:4px; font-size:12px"><span class="meta-icon">📅</span>Starts 14 Apr &amp; 9 Jun (6-week runs)</div>
+        </div>
+      </div>
+
+      <div class="card type-special" onclick="showModal('Bookable · Online · Free','ChatterTots','ChatterTots is a course offering parents advice and strategies to support their child\'s early communication skills. The course is beneficial for children with emerging language aged between 18 months and 3 years who need support for listening, understanding and talking. Call 0300 323 0245 to book.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-special">Bookable · Online · Free</span>
+        <div class="card-name">ChatterTots</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">💻</span><strong>Online sessions</strong></div>
+          <div class="meta-row"><span class="meta-icon">🗣️</span>Speech &amp; language support — 18 months to 3 years</div>
+          <div class="meta-row"><span class="meta-icon">📞</span>Call 0300 323 0245 to book</div>
+        </div>
+      </div>
+
+      <div class="card type-special" onclick="showModal('Bookable · Online · Free','Potty Training','Are you ready to start potty training your little one? Not sure where to start? Come and join our online workshop for tips and advice on how to get started. This course is aimed at parents and carers of children 18 months plus.')">
+        <span class="tap-hint">tap for info</span>
+        <span class="card-type-badge badge-special">Bookable · Online · Free</span>
+        <div class="card-name">Potty Training</div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-icon">🕐</span><strong>1:30 – 2:30pm · Online</strong></div>
+          <div class="meta-row" style="margin-top:4px; font-size:12px"><span class="meta-icon">📅</span>27 Apr · 1 Jun · 6 Jul</div>
+          <div class="meta-row"><span class="meta-icon">🚽</span>For children 18 months+</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <strong style="color:rgba(253,248,240,0.85)">Bedford Best Start Family Hubs</strong> · Summer 2026 · 13 April – 17 July<br>
+  <a href="tel:03003230245">0300 323 0245</a> · <a href="mailto:familyhubs@bedford.gov.uk">familyhubs@bedford.gov.uk</a> · <a href="https://familyhubs.bedford.gov.uk" target="_blank">familyhubs.bedford.gov.uk</a><br>
+  Location links open Google Maps directions from your current location. All free sessions subject to room capacity.
+</footer>
+
+<script>
+  function showModal(badge, title, desc) {
+    document.getElementById('modal-badge').innerHTML = badge;
+    document.getElementById('modal-title').innerHTML = title;
+    document.getElementById('modal-desc').innerHTML = desc;
+    // Match badge colour to card type roughly
+    const b = document.getElementById('modal-badge');
+    b.className = 'modal-badge';
+    if (badge.includes('Bookable')) { b.style.background='rgba(232,117,106,0.12)'; b.style.color='#E8756A'; }
+    else if (badge.includes('All') || badge.includes('Under 5') || badge.includes('siblings') || badge.includes('Families')) { b.style.background='rgba(245,166,35,0.15)'; b.style.color='#c47f0a'; }
+    else { b.style.background='rgba(74,155,111,0.12)'; b.style.color='#4A9B6F'; }
+    document.getElementById('modal').classList.add('open');
+  }
+  function closeModal(e) {
+    if (e.target === document.getElementById('modal')) {
+      document.getElementById('modal').classList.remove('open');
+    }
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') document.getElementById('modal').classList.remove('open');
+  });
+</script>
+
+</body>
+</html>

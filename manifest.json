@@ -1,0 +1,24 @@
+{
+  "name": "Bedford Family Hubs",
+  "short_name": "Family Hubs",
+  "description": "Bedford toddler session timetable, Summer 2026",
+  "start_url": "https://familyhubs.bedford.gov.uk/wp-content/uploads/2026/04/Summer-26-Timetable-Digital-compressed.pdf",
+  "display": "standalone",
+  "background_color": "#FDF8F0",
+  "theme_color": "#2C2416",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
