@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toddler Days Out — All Stops Map</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root{
+    --paper:#f2efe4;
+    --ink:#20301f;
+    --moss:#3c5138;
+    --moss-dark:#28381f;
+    --rust:#b5622a;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;overflow-x:hidden;}
+  body{
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+  }
+  header{
+    background:var(--moss-dark);
+    color:var(--paper);
+    padding:1rem 1.2rem;
+    text-align:center;
+    border-bottom:6px solid var(--rust);
+  }
+  header h1{margin:0 0 .2rem;font-size:1.3rem;font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;}
+  header p{margin:0;font-size:.75rem;opacity:.85;text-transform:uppercase;letter-spacing:.03em;}
+  #map{flex:1;min-height:0;width:100%;}
+  .leaflet-popup-content b{display:block;font-size:.95rem;margin-bottom:.2rem;}
+  .leaflet-popup-content a{color:var(--rust);font-weight:700;text-decoration:none;font-size:.85rem;}
+  .back{
+    text-align:center;
+    padding:.6rem;
+    font-size:.8rem;
+    background:var(--paper);
+    border-top:1px solid #c9c2a8;
+  }
+  .back a{color:var(--rust);font-weight:700;text-decoration:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>All 49 Stops</h1>
+  <p>Numbered list + soft play, museums &amp; swimming — tap a pin for details</p>
+</header>
+
+<div id="map"></div>
+<div class="back">← Go back to the <a href="toddler-days-out.html">full list</a></div>
+
+<script>
+  var stops = [
+    [52.1347,-0.4504,"1. Russell Park","Town park"],
+    [52.1475,-0.4642,"2. Bedford Park","Town park"],
+    [52.1602,-0.4435,"3. Mowsbury Park","Town park"],
+    [52.1324,-0.4367,"4. Priory Country Park / Marina","Country park"],
+    [52.1453,-0.5245,"5. Bromham Mill","Riverside café"],
+    [52.1396,-0.3752,"6. Danish Camp","Riverside café"],
+    [52.0848,-0.4727,"7. Wixams Playing Area","Country park"],
+    [52.0647,-0.5353,"8. Marston Vale Forest Centre","Country park"],
+    [52.0381,-0.5034,"9. Ampthill Great Park","Country park"],
+    [52.2003,-0.6019,"10. Harrold-Odell Country Park","Country park"],
+    [52.0888,-0.3220,"11. Shuttleworth Collection & Swiss Garden","Heritage & gardens"],
+    [52.1708,-0.2884,"12. Knotts of Tempsford","Farm & animals"],
+    [52.0729,-0.2724,"13. Jordans Mill","Heritage & gardens"],
+    [52.0067,-0.4090,"14. Wrest Park","Heritage & gardens"],
+    [52.1419,-0.7057,"15. Emberton Country Park","Country park"],
+    [52.2850,-0.6686,"16. Irchester Country Park","Country park"],
+    [51.9868,-0.2398,"17. Standalone Farm","Farm & animals"],
+    [52.3336,-0.5814,"18. Stanwick Lakes","Country park"],
+    [51.8967,-0.6187,"19. Mead Open Farm","Farm & animals"],
+    [51.9841,-0.8229,"20. Thrift Farm","Farm & animals"],
+    [52.3024,-0.3208,"21. Grafham Water","Country park"],
+    [51.9538,-0.4167,"22. Barton Springs","Country park (hilly walk)"],
+    [52.1446,-0.0424,"23. Wimpole Home Farm","Heritage & gardens"],
+    [51.9086,-0.6519,"24. Leighton Buzzard Railway","Heritage & gardens"],
+    [51.8646,-0.4236,"25. Stockwood Park","Country park"],
+    [51.8493,-0.4462,"26. Woodside Animal Farm","Farm & animals"],
+    [52.3830,-0.7081,"27. Wicksteed Park","Farm & animals"],
+    [51.8835,-0.2051,"28. Knebworth House","Heritage & gardens"],
+    [52.3785,-0.0902,"29. Johnsons of Old Hurst","Farm & animals"],
+    [52.2673,-0.9590,"30. Harlestone Firs","Country park (walk only)"],
+    [52.0193,0.2178,"31. Audley End Enchanted Railway","Heritage & gardens"],
+    [52.5893,-0.4059,"32. Sacrewell Farm","Heritage & gardens"],
+    [52.6425,-0.4524,"33. Burghley House","Heritage & gardens"],
+    [52.1306,-0.4671,"SP1. Kids World Bedford","Soft play"],
+    [52.1191,-0.4510,"SP2. John Bunyan Sports & Fitness","Soft play"],
+    [52.1957,-0.4911,"SP3. Playhouse Bedford","Soft play"],
+    [51.9680,-0.4344,"SP4. Little Munchkins Play Barn","Soft play"],
+    [52.0217,-0.7724,"SP5. 360 Play Milton Keynes","Soft play"],
+    [52.0480,-0.8293,"SP6. Safari MK","Soft play"],
+    [52.0204,0.2518,"SP7. JustPlay Saffron Walden","Soft play"],
+    [52.1360,-0.4642,"M1. The Higgins Bedford","Museum & arts"],
+    [52.1364,-0.4682,"M2. Bedford Central Library","Museum & arts"],
+    [51.8664,-0.4231,"M3. Stockwood Discovery Centre","Museum & arts"],
+    [51.8936,-0.4190,"M4. Wardown Park & Museum","Museum & arts"],
+    [52.5718,-0.2458,"M5. Peterborough Museum & Art Gallery","Museum & arts"],
+    [52.1453,-0.4689,"SW1. Robinson Pools & Fitness","Swimming"],
+    [52.1260,-0.4885,"SW2. Kempston Pool & Fitness","Swimming"]
+  ];
+
+  var map = L.map('map').setView([52.15, -0.45], 9);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  var bounds = [];
+  stops.forEach(function(s){
+    var lat = s[0], lng = s[1], name = s[2], type = s[3];
+    var dirUrl = "https://www.google.com/maps/dir/?api=1&destination=" + lat + "," + lng;
+    var marker = L.marker([lat, lng]).addTo(map);
+    marker.bindPopup("<b>" + name + "</b>" + type + "<br><a href='" + dirUrl + "' target='_blank'>Get directions →</a>");
+    bounds.push([lat, lng]);
+  });
+  map.fitBounds(bounds, {padding: [30, 30]});
+</script>
+
+</body>
+</html>

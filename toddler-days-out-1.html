@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toddler Days Out — Nearest to MK40 3RH</title>
+<style>
+  :root{
+    --paper:#f2efe4;
+    --ink:#20301f;
+    --moss:#3c5138;
+    --moss-dark:#28381f;
+    --rust:#b5622a;
+    --line:#c9c2a8;
+    --card:#fbfaf3;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    overflow-x:hidden;
+    max-width:100%;
+  }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family: "Iowan Old Style","Palatino Linotype",Georgia,serif;
+    line-height:1.5;
+  }
+  header{
+    background:var(--moss-dark);
+    color:var(--paper);
+    padding:2rem 1.2rem 1.6rem;
+    text-align:center;
+    border-bottom:6px solid var(--rust);
+  }
+  header h1{
+    font-size:1.7rem;
+    margin:0 0 .3rem;
+    letter-spacing:.02em;
+  }
+  header p{
+    margin:0;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.8rem;
+    opacity:.85;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+  }
+  .note{
+    max-width:640px;
+    margin:1.2rem auto 0;
+    padding:0 1.2rem;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.82rem;
+    color:#4a4232;
+    text-align:center;
+  }
+  .maplink{
+    text-align:center;
+    margin:.8rem auto 0;
+  }
+  .maplink a{
+    display:inline-block;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.85rem;
+    font-weight:700;
+    color:var(--paper);
+    background:var(--rust);
+    padding:.55rem 1.1rem;
+    border-radius:20px;
+    text-decoration:none;
+    letter-spacing:.02em;
+  }
+
+  .tabs{
+    position:sticky;
+    top:0;
+    z-index:10;
+    display:flex;
+    background:var(--paper);
+    border-bottom:2px solid var(--line);
+    margin-top:1.4rem;
+    padding:0 .4rem;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .tab-btn{
+    flex:0 0 auto;
+    background:none;
+    border:none;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.68rem;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    font-weight:700;
+    color:#7a7458;
+    padding:.9rem .6rem .7rem;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+    white-space:nowrap;
+  }
+  .tab-btn.active{
+    color:var(--moss-dark);
+    border-bottom-color:var(--rust);
+  }
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .trail{
+    max-width:760px;
+    margin:1.6rem auto;
+    padding:0 1rem;
+    position:relative;
+  }
+  .trail::before{
+    content:"";
+    position:absolute;
+    left:28px;
+    top:10px;
+    bottom:10px;
+    width:2px;
+    background:repeating-linear-gradient(var(--moss),var(--moss) 6px,transparent 6px,transparent 12px);
+  }
+  .stop{
+    display:flex;
+    gap:0;
+    margin-bottom:1.6rem;
+    min-width:0;
+  }
+  .marker{
+    flex:0 0 44px;
+    display:flex;
+    justify-content:center;
+    padding-top:1.4rem;
+  }
+  .marker span{
+    width:32px;height:32px;
+    border-radius:50%;
+    background:var(--moss);
+    color:var(--paper);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-weight:700;
+    font-size:.82rem;
+    border:2px solid var(--paper);
+    box-shadow:0 0 0 2px var(--moss);
+    position:relative;
+    z-index:1;
+  }
+  .card{
+    flex:1 1 auto;
+    min-width:0;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:1rem 1rem 1.2rem;
+  }
+  .card h2{
+    margin:0 0 .15rem;
+    font-size:1.15rem;
+  }
+  .meta-top{
+    margin-bottom:.7rem;
+  }
+  .meta-top a{
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.78rem;
+    color:var(--rust);
+    font-weight:700;
+    letter-spacing:.02em;
+    text-decoration:none;
+    border-bottom:1px solid var(--rust);
+  }
+  .meta-top a::after{
+    content:" ↗";
+  }
+  .photos{
+    display:flex;
+    gap:.4rem;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    margin:0 0 .6rem;
+    padding-bottom:.3rem;
+    max-width:100%;
+  }
+  .photos img{
+    height:100px;
+    width:135px;
+    object-fit:cover;
+    border-radius:3px;
+    flex:0 0 auto;
+    background:#ddd8c4;
+  }
+  .photo-fallback{
+    height:100px;
+    width:135px;
+    flex:0 0 auto;
+    background:#e3ddc7;
+    border:1px dashed var(--line);
+    border-radius:3px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.65rem;
+    color:#7a7458;
+    padding:.4rem;
+  }
+  .no-photo{
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.72rem;
+    color:#8a8368;
+    font-style:italic;
+    margin:0 0 .7rem;
+  }
+  .credit{
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.63rem;
+    color:#8a8368;
+    margin:-.5rem 0 .8rem;
+  }
+  .card p.desc{margin:.2rem 0 .9rem;}
+  .flag{
+    background:#f3e4d2;
+    border-left:3px solid var(--rust);
+    padding:.5rem .7rem;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.78rem;
+    margin:.6rem 0;
+    color:#5c3a1e;
+  }
+  .facts{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:.5rem .9rem;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.8rem;
+    margin-top:.7rem;
+  }
+  .facts div b{
+    display:block;
+    text-transform:uppercase;
+    font-size:.66rem;
+    letter-spacing:.05em;
+    color:var(--moss);
+    margin-bottom:.1rem;
+  }
+  .links{
+    margin-top:.9rem;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.83rem;
+  }
+  .links a{
+    color:var(--rust);
+    text-decoration:none;
+    font-weight:700;
+    border-bottom:1px solid var(--rust);
+  }
+  .month-card{
+    max-width:660px;
+    margin:1.6rem auto;
+    padding:1.2rem 1.2rem;
+    background:var(--moss-dark);
+    color:var(--paper);
+    border-radius:4px;
+  }
+  .month-card h2{margin-top:0;font-size:1.1rem;}
+  .month-card p{font-family:"Helvetica Neue",Arial,sans-serif;font-size:.85rem;}
+  .month-card a{color:#f3d9b1;}
+  .empty-note{
+    max-width:660px;
+    margin:0 auto 1.6rem;
+    padding:0 1.2rem;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.8rem;
+    color:#4a4232;
+    text-align:center;
+  }
+  footer{
+    text-align:center;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    font-size:.72rem;
+    color:#8a8368;
+    padding:1rem 1rem 2.5rem;
+  }
+  @media (max-width:480px){
+    .facts{grid-template-columns:1fr;}
+    .marker{flex-basis:34px;padding-top:1.1rem;}
+    .marker span{width:26px;height:26px;font-size:.7rem;}
+    .trail::before{left:20px;}
+    .photos img, .photo-fallback{height:88px;width:118px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Toddler Days Out</h1>
+  <p>Nearest 33 to MK40 3RH · Batches 1-4</p>
+</header>
+
+<p class="note">Batch 4 (31–33) is the furthest ring, 29-35 miles — proper day trips, not quick outings. Tap a distance to get live directions from wherever you are right now.</p>
+<p class="maplink"><a href="toddler-map.html" target="_blank">View all 49 stops on one map →</a></p>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="month">This month</button>
+  <button class="tab-btn" data-tab="softplay">Soft plays</button>
+  <button class="tab-btn" data-tab="museums">Museums &amp; arts</button>
+  <button class="tab-btn" data-tab="swimming">Swimming</button>
+  <button class="tab-btn" data-tab="town">Town parks</button>
+  <button class="tab-btn" data-tab="country">Country parks</button>
+  <button class="tab-btn" data-tab="farms">Farms &amp; animals</button>
+  <button class="tab-btn" data-tab="heritage">Heritage &amp; gardens</button>
+  <button class="tab-btn" data-tab="cafe">Riverside cafés</button>
+</div>
+
+<div class="panel active" id="month">
+  <div class="month-card">
+    <h2>Bedford Beach</h2>
+    <p>A free town-centre sand pit for kids, roughly a 5-minute walk from Russell Park (stop 1). Confirmed as running again in August 2026, but exact dates weren't pinned down in my research — last year it ran 14–17 Aug at Silver Square. Check <a href="https://lovebedford.co.uk" target="_blank">lovebedford.co.uk</a> nearer the time for this year's dates.</p>
+  </div>
+  <div class="month-card">
+    <h2>LEGO® Discover Day</h2>
+    <p><b>Thursday 15 August</b> — free drop-in LEGO building session at Bedford Central Library, funded by BedfordBID. No booking mentioned as required; check the library's page nearer the date for exact times.</p>
+  </div>
+  <p class="empty-note">Two confirmed one-off events so far this batch. I'll keep adding to this tab as later batches turn more up.</p>
+</div>
+
+<div class="panel" id="softplay">
+<p class="note" style="margin-top:1.4rem;">Soft play centres, distance order. SP4-SP5 are a gap-check pass on the outer ring done ahead of batch 3.</p>
+<div class="trail">
+
+  <div class="stop">
+    <div class="marker"><span>SP1</span></div>
+    <div class="card">
+      <h2>Kids World Bedford</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1306,-0.4671" target="_blank">0.6 mi · ~3 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">Town-centre soft play with a separated toddler section. Reviews are genuinely mixed — several parents praise the toddler area and staff, one recent review was scathing about cleanliness. Worth a look yourself before committing to a party booking there.</p>
+      <div class="flag">Cupcake — two sources gave meaningfully different prices (£1 adult/£4.50-5.50 child from one, £2.50 adult/£6.40-7.80 child from another). Listing both below; confirm at the door or by phone before assuming either.</div>
+      <div class="facts">
+        <div><b>Adult</b>£1-2.50 (sources disagree)</div>
+        <div><b>Toddler (1-3)</b>£4.50-6.40; under 1 free</div>
+        <div><b>Open</b>Tue–Sun 10–5 (Sat to 5:30), closed Mon</div>
+        <div><b>Best for</b>Quick indoor stop in town</div>
+      </div>
+      <div class="links"><a href="https://kidsworldbedford.co.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>SP2</span></div>
+    <div class="card">
+      <h2>John Bunyan Sports &amp; Fitness</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1191,-0.4510" target="_blank">1.2 mi · ~5 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">Leisure-centre soft play, air-conditioned, colourful padded structures for younger and older kids in the same space.</p>
+      <div class="facts">
+        <div><b>Price</b>Child over 1 + 1 adult: £6.20; under 1 free; extra adults free</div>
+        <div><b>Open</b>Sessions run 9am–6:30pm, 90 min slots — book ahead</div>
+        <div><b>Best for</b>Cheap, close, air conditioned</div>
+      </div>
+      <div class="links"><a href="https://www.better.org.uk/leisure-centre/bedfordshire/john-bunyan-sports-centre/soft-play" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>SP3</span></div>
+    <div class="card">
+      <h2>Playhouse Bedford</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1957,-0.4911" target="_blank">4.4 mi · ~11 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">Three separate zones by age: a proper 0-12 month crawl space with ball pit, a dedicated toddler two-level play area, and the bigger multi-level frame for older kids. Café overlooks the whole play area.</p>
+      <div class="facts">
+        <div><b>Under 1</b>Free</div>
+        <div><b>Under 2</b>£2.50 off-peak / £3.50 peak</div>
+        <div><b>Over 2</b>£6 off-peak / £7 peak; adults £1</div>
+        <div><b>Best for</b>Genuinely separated baby/toddler zones</div>
+      </div>
+      <div class="links"><a href="https://playhousebedford.com" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>SP4</span></div>
+    <div class="card">
+      <h2>Little Munchkins Play Barn</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=51.9680,-0.4344" target="_blank">11.7 mi · ~22 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">Toddler-only soft play at the Olde Watermill Shopping Village — no bigger kids barrelling through. Sandpit, sensory area, play kitchen, reading corner.</p>
+      <div class="flag">Correction from what I said last time — sessions are fixed 2-hour slots (not arrive-anytime): Mon/Wed–Fri 9:30-11:30, 12:00-2:00, 2:30-4:30; weekends similar but subject to private parties. No toilets on site (baby change only) and it runs cold in winter — bring a jumper.</div>
+      <div class="facts">
+        <div><b>Newborn (under 3mo)</b>Free</div>
+        <div><b>Baby (3-12mo)</b>£2.75</div>
+        <div><b>Child (1-5yr)</b>£4.75</div>
+        <div><b>Adult</b>£1.75</div>
+        <div><b>Open</b>Mon/Wed–Fri 9:30–4:30, Sat 10–4:30, Sun 10:30–3, closed Tue</div>
+        <div><b>Best for</b>Toddlers only, no older-kid chaos</div>
+      </div>
+      <div class="links"><a href="https://www.facebook.com/LittleMunchkinsPlayBarn" target="_blank">Facebook page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>SP5</span></div>
+    <div class="card">
+      <h2>360 Play Milton Keynes</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.0217,-0.7724" target="_blank">14.3 mi · ~26 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">Large soft play with a genuinely separate baby/toddler zone (not just a corner of the big frame), plus a role-play street, dress-up, and an outdoor sand pit area. One reviewer specifically mentioned driving from Bedford and rating it above the closer options.</p>
+      <div class="facts">
+        <div><b>Peak: Adult</b>£6.95</div>
+        <div><b>Peak: Toddler (1-3)</b>£12.75</div>
+        <div><b>Peak: Child (4-12)</b>£14.95</div>
+        <div><b>Off-peak/after-school</b>Cheaper — check site for current rates</div>
+        <div><b>Open</b>10am–6pm daily</div>
+        <div><b>Best for</b>Bigger day out, separated toddler zone</div>
+      </div>
+      <div class="links"><a href="https://www.360play.co.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="marker"><span>SP6</span></div>
+    <div class="card">
+      <h2>Safari MK</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.0480,-0.8293" target="_blank">17 mi · ~29 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">You flagged this one — jungle-themed, one of the bigger soft plays in the area. Three fully themed play zones including a dedicated baby area and a separate toddler zone with its own tunnel slide, plus role-play rooms (Builders Yard, Jungle Shop & Kitchen, Fire Station) and a two-storey sports arena for older siblings. Runs a monthly SEND-exclusive evening session, second Monday of the month, at a discounted price.</p>
+      <div class="facts">
+        <div><b>0-5 months</b>Free</div>
+        <div><b>6-11 months</b>£3.95 off-peak / £4.95 peak</div>
+        <div><b>1 year</b>£8.95 off-peak / £10.95 peak</div>
+        <div><b>2-3 years</b>£10.25 off-peak / £12.95 peak</div>
+        <div><b>Open</b>9:30am–6pm daily</div>
+        <div><b>Best for</b>Dedicated toddler zone, monthly SEND session</div>
+      </div>
+      <div class="links"><a href="https://www.safariplay.co.uk/milton-keynes/" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>SP7</span></div>
+    <div class="card">
+      <h2>JustPlay Saffron Walden</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.0204,0.2518" target="_blank">29 mi · ~47 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">Gap-check find, right by Audley End (stop 31) — worth combining if you're making the long drive anyway. Air-conditioned, a dedicated sensory/quiet room, Lego wall, dress-up, and a separate baby area. Reviews are strong overall, though one flagged cleanliness concerns.</p>
+      <div class="facts">
+        <div><b>Under 1</b>£4 (free with an older sibling)</div>
+        <div><b>Ages 1-4</b>£8</div>
+        <div><b>Adults</b>Free with a paying child</div>
+        <div><b>Open</b>Mon/Tue/Thu/Sat/Sun 9–3, Wed/Fri 9–6</div>
+        <div><b>Best for</b>Sensory room, combine with Audley End</div>
+      </div>
+      <div class="links"><a href="https://www.justplaysaffronwalden.com" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="panel" id="museums">
+<p class="note" style="margin-top:1.4rem;">Museums, galleries and libraries with toddler-friendly programming, distance order.</p>
+<div class="trail">
+
+  <div class="stop">
+    <div class="marker"><span>M1</span></div>
+    <div class="card">
+      <h2>The Higgins Bedford</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1360,-0.4642" target="_blank">0.6 mi · ~3 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site gallery.</p>
+      <p class="desc">Free museum and art gallery in the town centre. Puggle Club (free drop-in, ages 2-5) is listed as monthly on the first Friday — 1 Aug already passed, next confirmed date is 5 September, though some "what's on" summer listings suggest it may run more often during the holidays. Worth confirming directly before a special trip. "Stories in the Galleries" (ages 1-5) and paid craft workshops (£3.30-£5.50/child) also run through summer.</p>
+      <div class="flag">Also on this month: Howard 300, a free exhibition on Bedford prison reformer John Howard, running through summer at the Basement @ Bunyan site nearby (Tue–Sat 11–4). More a stroller-through than toddler-interactive, but free and close by.</div>
+      <div class="facts">
+        <div><b>Entry</b>Free (workshops extra)</div>
+        <div><b>Open</b>Tue–Sat 11–5, Sun 2–5, closed Mon</div>
+        <div><b>Best for</b>Rainy days, free drop-in toddler sessions</div>
+      </div>
+      <div class="links"><a href="https://www.thehigginsbedford.org.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>M2</span></div>
+    <div class="card">
+      <h2>Bedford Central Library</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1364,-0.4682" target="_blank">0.6 mi · ~3 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">Free Bounce & Rhyme normally runs every Monday for newborns up to crawlers, plus a cruisers-to-preschoolers version — but both are term-time only and paused for summer, resuming week of 1 September. Through August instead: free daily craft drop-ins (weekdays, staffed hours — some crafts skew older than toddler, worth checking on arrival), Story Time Thursdays 11:30–12, and Sunday Funday (giant board games and blocks, all ages). Café on site.</p>
+      <div class="flag">Cupcake — one specific dated event confirmed: free LEGO® Discover Day, Thursday 15 August, funded by BedfordBID.</div>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Open</b>Mon–Sat 9–6, Sun 10–4</div>
+        <div><b>Best for</b>Free rhyme time, quiet indoor stop</div>
+      </div>
+      <div class="links"><a href="https://www.bedford.gov.uk/libraries/your-local-library-opening-times-facilities-and-activities/bedford-central-library" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>M3</span></div>
+    <div class="card">
+      <h2>Stockwood Discovery Centre</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=51.8664,-0.4231" target="_blank">18.7 mi · ~32 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">Free museum in Luton with horse-drawn vehicles, a climb-on tractor, period gardens, and a play area outside. A gap find — outside your usual radius, but genuinely free and toddler-friendly, so flagging now rather than waiting for a distance-ordered batch to reach it.</p>
+      <div class="flag">Some recent reviews mention the gardens looking under-maintained — still worth a visit for the free museum and play area, just tempered expectations on the grounds.</div>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Open</b>11am–5pm daily</div>
+        <div><b>Best for</b>Free indoor museum + outdoor play area combo</div>
+      </div>
+      <div class="links"><a href="https://www.luton.gov.uk/stockwood-discovery-centre" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="marker"><span>M4</span></div>
+    <div class="card">
+      <h2>Wardown Park &amp; Museum</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=51.8936,-0.4190" target="_blank">17 mi · ~29 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see official site.</p>
+      <p class="desc">Gap-check find. Free museum in a Victorian mansion (local history, interactive "hunt the mice" trail for kids) set inside a park with a boating lake and a play area a reviewer specifically noted as suitable for babies.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free (museum + park)</div>
+        <div><b>Open</b>Mon–Fri, Sun 11–5, Sat 9:30–5</div>
+        <div><b>Best for</b>Free museum + play area combo</div>
+      </div>
+      <div class="links"><a href="https://www.wardownparkmuseum.org.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="marker"><span>M5</span></div>
+    <div class="card">
+      <h2>Peterborough Museum &amp; Art Gallery</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.5718,-0.2458" target="_blank">28.9 mi · ~46 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">Gap-check find, near Sacrewell and Burghley (stops 32-33) — worth combining if you're already making that drive. Free museum with fossils, prehistoric history, and rotating exhibitions. More a general-interest museum than toddler-interactive, but free and a good indoor break.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free (donation encouraged)</div>
+        <div><b>Open</b>Tue–Sat 10–4, closed Sun/Mon</div>
+        <div><b>Best for</b>Free indoor break, combine with Sacrewell/Burghley</div>
+      </div>
+      <div class="links"><a href="https://www.vivacity-peterborough.com/museums-and-heritage/peterborough-museum/" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="panel" id="swimming">
+<p class="note" style="margin-top:1.4rem;">Pools with toddler/family swim options, distance order.</p>
+<div class="trail">
+
+  <div class="stop">
+    <div class="marker"><span>SW1</span></div>
+    <div class="card">
+      <h2>Robinson Pools &amp; Fitness</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1453,-0.4689" target="_blank">0.6 mi · ~3 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">You mentioned this one — confirmed as "Aqua Play," 60-minute bookable sessions in the small/teaching pool. Times below are the window start times shown on the booking site (book a specific slot via the link). There's also a confirmed exclusive SEND family swim in the small pool every Sunday 9–10am.</p>
+      <div class="facts">
+        <div><b>General swim (pay as you go)</b>~£4.40-4.90 adult — cupcake, couldn't confirm child/family rate through the live booking system, check Better app</div>
+        <div><b>Aqua Play (60 min sessions)</b>Mon–Thu 09:30–12:30 · Fri 10:00–12:40 · Sat 12:45–14:55 · Sun 10:00–15:00</div>
+        <div><b>Fri evening (3× 30 min)</b>18:00, 18:30, 19:00</div>
+        <div><b>Open</b>Mon–Fri 6am–10pm, weekends 7–5</div>
+        <div><b>Best for</b>Toddler swim (small pool), family swim, lessons</div>
+      </div>
+      <div class="links"><a href="https://bookings.better.org.uk/location/robinson-pools-fitness/small-pool/2026-08-15/by-time" target="_blank">Live timetable →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>SW2</span></div>
+    <div class="card">
+      <h2>Kempston Pool &amp; Fitness</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1260,-0.4885" target="_blank">1.6 mi · ~6 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see their official site.</p>
+      <p class="desc">No branded "baby splash" session, but open "Swim for All" sessions and a Learn to Swim programme cover toddlers with a parent in the water. Book via the Better UK app.</p>
+      <div class="flag">Cupcake — same Better/GLL booking system as Robinson Pool, so I couldn't pull exact prices through search. Likely similar pay-as-you-go range (~£4-5 adult) but not confirmed for this specific pool — check the app before travelling.</div>
+      <div class="facts">
+        <div><b>Open</b>Mon–Fri 6am–9:30pm, weekends 8–5</div>
+        <div><b>Best for</b>General family swim, wet-weather backup</div>
+      </div>
+      <div class="links"><a href="https://www.better.org.uk/leisure-centre/bedfordshire/kempston-pool" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="panel" id="town">
+<div class="trail">
+
+  <div class="stop">
+    <div class="marker"><span>1</span></div>
+    <div class="card">
+      <h2>Russell Park</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1347,-0.4504" target="_blank">0.7 mi · ~3 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bedford%20Kite%20Festival%202008%20-%20geograph.org.uk%20-%20826552.jpg?width=800" alt="Russell Park, Bedford (kite festival)" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photo: Geograph / Wikimedia Commons, CC BY-SA — no dedicated playground photo exists, this is the closest activity shot available</div>
+      <p class="desc">Right off the Embankment, minutes from home. Big inclusive playground (wheelchair roundabout, sensory garden), new 12-hole crazy golf, café, riverside walk linking to Priory Marina.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Parking</b>Free, Aspects car park, Newnham Ave</div>
+        <div><b>Open</b>24 hours</div>
+        <div><b>Best for</b>Playground, mini golf, café stop</div>
+      </div>
+      <div class="links"><a href="https://profile.bedford.gov.uk/leisure-and-culture/parks-and-open-spaces/parks-and-play-areas/russell-park" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>2</span></div>
+    <div class="card">
+      <h2>Bedford Park</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1475,-0.4642" target="_blank">0.9 mi · ~4 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bandstand%20in%20Bedford%20Park%20-%20geograph.org.uk%20-%201074639.jpg?width=800" alt="Bandstand in Bedford Park" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bedford%20Park%20-%20geograph.org.uk%20-%201074646.jpg?width=800" alt="Bedford Park" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bedford%20Park%20Lake%20-%20geograph.org.uk%20-%201074649.jpg?width=800" alt="Bedford Park Lake" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Geograph / Wikimedia Commons, CC BY-SA</div>
+      <p class="desc">Victorian park with a lake, carriage drive, and a freshly refurbished bandstand. Free Sunday bandstand concerts run through August.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Parking</b>Free, on-street nearby</div>
+        <div><b>Open</b>Dawn–dusk</div>
+        <div><b>Best for</b>Lake walk, live music (Aug)</div>
+      </div>
+      <div class="links"><a href="https://www.bedford.gov.uk/leisure-and-culture/parks-and-open-spaces/parks-and-play-areas/bedford-park/" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>3</span></div>
+    <div class="card">
+      <h2>Mowsbury Park</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1602,-0.4435" target="_blank">1.7 mi · ~6 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Seat%20in%20Mowsbury%20Park%20-%20geograph.org.uk%20-%204607862.jpg?width=800" alt="Mowsbury Park" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photo: Geograph / Wikimedia Commons, CC BY-SA</div>
+      <p class="desc">Playground and café, with Putnoe Wood and its ancient hillfort next door if your toddler's up for a longer woodland stroll.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Parking</b>Free, Wentworth Drive car park</div>
+        <div><b>Open</b>24 hours</div>
+        <div><b>Best for</b>Playground + woodland walk</div>
+      </div>
+      <div class="links"><a href="https://www.bedford.gov.uk/leisure-parks-and-sport/parks-and-open-spaces/parks-bedford-borough/mowsbury-park" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="panel" id="country">
+<div class="trail">
+
+  <div class="stop">
+    <div class="marker"><span>4</span></div>
+    <div class="card">
+      <h2>Priory Country Park / Marina</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1324,-0.4367" target="_blank">0.7 mi · ~4 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Entrance%20to%20Priory%20Country%20Park%20-%20geograph.org.uk%20-%204543151.jpg?width=800" alt="Priory Country Park entrance" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Entrance%20to%20Priory%20Marina%20-%20geograph.org.uk%20-%202608968.jpg?width=800" alt="Priory Marina entrance" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Priory%20marina%20-%20geograph.org.uk%20-%2086692.jpg?width=800" alt="Priory Marina" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Geograph / Wikimedia Commons, CC BY-SA</div>
+      <p class="desc">300+ acres, a lake with sailing club and marina, a wildlife garden, a refurbished playground, and Cloverdale Retreat café. The biggest of the local country parks.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Parking</b>Free, Barkers Lane / Cardington Mill car parks</div>
+        <div><b>Open</b>24 hours</div>
+        <div><b>Best for</b>Lake loop, ducks, playground</div>
+      </div>
+      <div class="links"><a href="https://profile.bedford.gov.uk/leisure-and-culture/parks-and-open-spaces/parks-and-play-areas/priory-country-park/" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>7</span></div>
+    <div class="card">
+      <h2>Wixams Playing Area</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.0848,-0.4727" target="_blank">3.6 mi · ~10 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/WixamPondA.JPG?width=800" alt="Pond near Wixams playing area" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Wixams%20estate%20-%20geograph.org.uk%20-%206293259.jpg?width=800" alt="Wixams estate" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Wikimedia Commons, CC BY-SA — no dedicated playground photo exists yet, these show the pond/estate area</div>
+      <p class="desc">Sand-based play area with a zip wire, fenced off from the road and a small lake, next to a Budgens for supplies.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Parking</b>Free, on-street</div>
+        <div><b>Open</b>24 hours</div>
+        <div><b>Best for</b>Sand play, short visit</div>
+      </div>
+      <div class="links"><a href="https://wixamstowncouncil.gov.uk" target="_blank">Wixams Town Council →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>8</span></div>
+    <div class="card">
+      <h2>Marston Vale Forest Centre</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.0647,-0.5353" target="_blank">6 mi · ~15 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Visitor%20Centre%20at%20Marston%20Moretaine%20-%20geograph.org.uk%20-%202713983.jpg?width=800" alt="Marston Vale Forest Centre" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lake%20at%20Marston%20Millennium%20Park%20-%20geograph.org.uk%20-%20406504.jpg?width=800" alt="Lake at Marston Vale Millennium Country Park" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Millennium%20Forest%20Centre%20-%20geograph.org.uk%20-%20406517.jpg?width=800" alt="Millennium Forest Centre" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Geograph / Wikimedia Commons, CC BY-SA</div>
+      <p class="desc">Lake loop past wind turbines, a good playground, and a visitor centre café. The only stop in this batch with a real gate charge — for parking, not entry.</p>
+      <div class="flag">Parking charge: £1 (1hr) / £2 (3hr) / £3 (all day) / £5 (overnight). Free if you join as a "Friend of the Forest."</div>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Parking</b>£1–£3 (see flag)</div>
+        <div><b>Open</b>9am–5pm daily</div>
+        <div><b>Best for</b>Lake walk, playground</div>
+      </div>
+      <div class="links"><a href="https://www.marstonvale.org/about-the-forest-centre" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>9</span></div>
+    <div class="card">
+      <h2>Ampthill Great Park</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.0381,-0.5034" target="_blank">7.1 mi · ~16 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lake%20view%2C%20Ampthill%20Park%20-%20geograph.org.uk%20-%205423093.jpg?width=800" alt="Lake view, Ampthill Park" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Ampthill%20Park%20-%20geograph.org.uk%20-%20154142.jpg?width=800" alt="Ampthill Park" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Geograph / Wikimedia Commons, CC BY-SA</div>
+      <p class="desc">160 acres with a big playground, tennis courts, and a free-to-use splash pad running through summer — worth timing your visit around while it's still on.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Parking</b>Free, two car parks off Woburn St</div>
+        <div><b>Open</b>24 hours</div>
+        <div><b>Best for</b>Splash pad, playground</div>
+      </div>
+      <div class="links"><a href="https://www.ampthilltowncouncil.org.uk/park" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>10</span></div>
+    <div class="card">
+      <h2>Harrold-Odell Country Park</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.2003,-0.6019" target="_blank">7.7 mi · ~18 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Grebe%20Lake%2C%20Harrold-Odell%20Country%20Park%20-%20geograph.org.uk%20-%203907802.jpg?width=800" alt="Grebe Lake, Harrold-Odell Country Park" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pond%20Dipping%20Platform%20in%20Harrold%20Odell%20Country%20Park%20-%20geograph.org.uk%20-%20322092.jpg?width=800" alt="Pond dipping platform, Harrold-Odell Country Park" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Grassland%20and%20lake%2C%20Harrold-Odell%20Country%20Park%20-%20geograph.org.uk%20-%207571987.jpg?width=800" alt="Grassland and lake, Harrold-Odell Country Park" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Geograph / Wikimedia Commons, CC BY-SA — swapped out the car park photo for the pond dipping platform, a genuine kids' activity</div>
+      <p class="desc">144 acres, two lakes, Dragonfly café, small skatepark, and mostly flat gravel paths that hold up well to a pushchair.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Parking</b>Free — £1 donation suggested</div>
+        <div><b>Open</b>Dawn–dusk, 365 days</div>
+        <div><b>Best for</b>Longer lakeside walk, pond dipping</div>
+      </div>
+      <div class="links"><a href="https://hocp.co.uk/" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>15</span></div>
+    <div class="card">
+      <h2>Emberton Country Park</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1419,-0.7057" target="_blank">10.7 mi · ~22 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Entrance%20to%20Emberton%20Country%20Park%20-%20geograph.org.uk%20-%203219879.jpg?width=800" alt="Entrance to Emberton Country Park" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Emberton%20Country%20Park%20on%20a%20grey%20first%20day%20of%20the%20year%20-%20geograph.org.uk%20-%206724082.jpg?width=800" alt="Emberton Country Park" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Geograph / Wikimedia Commons, CC BY-SA</div>
+      <p class="desc">Three separate play areas including a sandpit and a pirate ship structure, five lakes, and a café. England's first ever country park, opened in 1965.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Parking</b>£5.50 at the barrier</div>
+        <div><b>Open</b>9am–5pm daily</div>
+        <div><b>Best for</b>Sandpit + pirate ship play area</div>
+      </div>
+      <div class="links"><a href="https://www.milton-keynes.gov.uk/embertoncountrypark" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>16</span></div>
+    <div class="card">
+      <h2>Irchester Country Park</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.2850,-0.6686" target="_blank">12.5 mi · ~24 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Path%20to%20the%20railway%20museum%20in%20Irchester%20Country%20Park%20-%20geograph.org.uk%20-%207872076.jpg?width=800" alt="Path to the railway museum, Irchester Country Park" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Path%20in%20Irchester%20Country%20Park%20-%20geograph.org.uk%20-%205113790.jpg?width=800" alt="Path in Irchester Country Park" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Geograph / Wikimedia Commons, CC BY-SA</div>
+      <p class="desc">Large play area with a sand pit and climbing frames, a narrow-gauge railway museum (open select bank holidays), and a high-rope adventure course (Jungle Parc, extra charge).</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Parking</b>~£3.60 via PayByPhone (unlimited stay)</div>
+        <div><b>Open</b>Dawn–dusk</div>
+        <div><b>Best for</b>Big play area, railway museum</div>
+      </div>
+      <div class="links"><a href="http://www.northamptonshireparks.com/irchester-country-park/Pages/default.aspx" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>18</span></div>
+    <div class="card">
+      <h2>Stanwick Lakes</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.3336,-0.5814" target="_blank">14.7 mi · ~27 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Stanwick%20Lakes%20-%20geograph.org.uk%20-%20660824.jpg?width=800" alt="Stanwick Lakes" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Stanwick%20Lakes%20Visitor%20Centre%20-%20geograph.org.uk%20-%201567214.jpg?width=800" alt="Stanwick Lakes Visitor Centre" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Geograph / Wikimedia Commons, CC BY-SA</div>
+      <p class="desc">A big adventure playground catering to different age groups, walking/cycling trails, a small heritage museum with Roman finds, and a lakeside café. This is the furthest genuinely free-entry stop so far.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Parking</b>Paid — check current rate on arrival</div>
+        <div><b>Open</b>7am–7pm daily</div>
+        <div><b>Best for</b>Adventure playground, museum</div>
+      </div>
+      <div class="links"><a href="https://www.stanwicklakes.org.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="marker"><span>21</span></div>
+    <div class="card">
+      <h2>Grafham Water</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.3024,-0.3208" target="_blank">12.7 mi · ~24 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see official site.</p>
+      <p class="desc">Reservoir with a playground, sand play area, mini golf and bike hire around the water. One reviewer noted the café was closed for refurbishment at time of visit — worth checking it's back open before relying on it for lunch.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free (watersports/bike hire extra)</div>
+        <div><b>Best for</b>Playground, sand play, bike ride</div>
+      </div>
+      <div class="links"><a href="https://www.anglianwater.co.uk/leisure/grafham-water/" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>22</span></div>
+    <div class="card">
+      <h2>Barton Springs</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=51.9538,-0.4167" target="_blank">12.7 mi · ~25 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see general walking sites for photos.</p>
+      <p class="desc">A genuinely lovely spring-fed walk, but reviews describe it as hilly with the best views "at the top" — this is a proper hike, not a flat toddler stroll. Flagging honestly rather than presenting it as pushchair-friendly.</p>
+      <div class="flag">Best suited to toddlers who can walk a fair distance themselves, or with a carrier rather than a pushchair.</div>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Best for</b>Scenic walk, not stroller-friendly</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>25</span></div>
+    <div class="card">
+      <h2>Stockwood Park</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=51.8646,-0.4236" target="_blank">18.8 mi · ~32 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see official site.</p>
+      <p class="desc">The park surrounding Stockwood Discovery Centre (already in Museums & arts, stop M3) — same site, so combine both in one visit. Golf course, gardens, walking paths, free parking.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Best for</b>Combine with Stockwood Discovery Centre</div>
+      </div>
+      <div class="links"><a href="https://www.luton.gov.uk/stockwood-park" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>30</span></div>
+    <div class="card">
+      <h2>Harlestone Firs</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.2673,-0.9590" target="_blank">22.3 mi · ~38 min drive — directions</a></div>
+      <p class="no-photo">No embedded photos yet — see general walking sites for photos.</p>
+      <p class="desc">Forest walking trails with a garden centre café nearby. No dedicated playground — this is a walk-and-explore stop, not an activity destination, and it's genuinely the furthest thing in this batch.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Best for</b>Woodland walk, not a playground stop</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="panel" id="farms">
+<div class="trail">
+
+  <div class="stop">
+    <div class="marker"><span>12</span></div>
+    <div class="card">
+      <h2>Knotts of Tempsford</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1708,-0.2884" target="_blank">7.3 mi · ~16 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available for this small family farm — see their site or Facebook for real photos.</p>
+      <p class="desc">Family-run activity farm. Free to walk round and see the animals, with a free play area and pedal karts. Paid extras like Pat a Pet and Greet the Goats are the main draw and need booking ahead.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free</div>
+        <div><b>Extras</b>Pat a Pet ~£7.50–8.75pp (under 3 free with paying adult); Greet the Goats ~£5–7; tractor rides ~£2.50–5</div>
+        <div><b>Open</b>Thu–Sat 9–5, Sun 10–4, closed Mon–Wed</div>
+        <div><b>Best for</b>Hands-on animal experiences</div>
+      </div>
+      <div class="links"><a href="https://www.knottsoftempsford.co.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>17</span></div>
+    <div class="card">
+      <h2>Standalone Farm</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=51.9868,-0.2398" target="_blank">13.7 mi · ~27 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site for the current gallery.</p>
+      <p class="desc">Small working farm with an outdoor play area sized for both younger and older kids, animal encounters, and a farm shop café. Seasonal — closed over winter.</p>
+      <div class="facts">
+        <div><b>Adult</b>~£11 (online) / £13.99+ (gate)</div>
+        <div><b>Child (2-15)</b>~£9-15 depending on booking window; under 2s free</div>
+        <div><b>Open</b>10am–5pm, reopens mid-Feb, closed late autumn/winter</div>
+        <div><b>Best for</b>Animal encounters, farm play area</div>
+      </div>
+      <div class="links"><a href="https://standalonefarm.com" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>19</span></div>
+    <div class="card">
+      <h2>Mead Open Farm</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=51.8967,-0.6187" target="_blank">18 mi · ~30 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site for the current gallery.</p>
+      <p class="desc">The big one for indoor play: Shaggy's PlayWorld includes a dedicated soft-play zone for toddlers alongside the bigger kids' slides and climbing. Animal barns, jumping pillows, tractor rides.</p>
+      <div class="flag">Genuinely pricey — a family of 4 can run £30-40+ on the day. Booking online in advance is meaningfully cheaper than paying on arrival.</div>
+      <div class="facts">
+        <div><b>Adult</b>~£13-20 depending on date</div>
+        <div><b>Child</b>~£12-19; under 18 months free</div>
+        <div><b>Open</b>10am–5pm daily</div>
+        <div><b>Best for</b>Toddler soft play, animal barns</div>
+      </div>
+      <div class="links"><a href="https://www.meadopenfarm.co.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>20</span></div>
+    <div class="card">
+      <h2>Thrift Farm</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=51.9841,-0.8229" target="_blank">19.1 mi · ~32 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site for the current gallery.</p>
+      <p class="desc">Charity farm with a new indoor soft play (with a toddler-specific area, dress-up and play kitchens), an outdoor adventure playground, and animals to pet and feed. This is the one with genuine soft play, not just outdoor equipment.</p>
+      <div class="facts">
+        <div><b>Entry</b>Around £5 adult in quieter months — check current rate</div>
+        <div><b>Open</b>10am–5pm daily</div>
+        <div><b>Best for</b>Indoor soft play, animal feeding</div>
+      </div>
+      <div class="links"><a href="https://www.thriftfarm.co.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="marker"><span>26</span></div>
+    <div class="card">
+      <h2>Woodside Animal Farm</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=51.8493,-0.4462" target="_blank">19.8 mi · ~34 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site.</p>
+      <p class="desc">Indoor and outdoor adventure playgrounds, jumping pillows, tractor rides, miniature railway, crazy golf, plus a dedicated soft play. One-ticket-covers-everything pricing model.</p>
+      <div class="flag">Cupcake — I found consistent seasonal/event pricing (£15 adult, £15 child 2-16, tots 12-24mo ~£5, under 12mo free) but couldn't confirm this is the exact standard year-round rate rather than an event rate. Check their site before travelling.</div>
+      <div class="facts">
+        <div><b>Open</b>10am–5pm daily</div>
+        <div><b>Best for</b>Indoor + outdoor play combo, animals</div>
+      </div>
+      <div class="links"><a href="https://www.woodsidefarm.co.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>27</span></div>
+    <div class="card">
+      <h2>Wicksteed Park</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.3830,-0.7081" target="_blank">20.2 mi · ~35 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site.</p>
+      <p class="desc">Most of the park is free to walk around — playground, lake walk, soft play — and you only pay if you want ride wristbands, which get pricey for a family (roughly £20+ per person). One reviewer's family of 6 spent £110 on wristbands alone.</p>
+      <div class="flag">Genuinely two different days out depending on whether you buy wristbands or not — decide before you go, since the free version and the ride version have very different costs.</div>
+      <div class="facts">
+        <div><b>Free</b>Park, playground, lake walk, soft play</div>
+        <div><b>Rides</b>Wristbands ~£20+ per person</div>
+        <div><b>Best for</b>Free playground visit, or splash out for rides</div>
+      </div>
+      <div class="links"><a href="https://www.wicksteedpark.co.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>29</span></div>
+    <div class="card">
+      <h2>Johnsons of Old Hurst</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.3785,-0.0902" target="_blank">20.6 mi · ~35 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site.</p>
+      <p class="desc">Small zoo known for its crocodile house — genuinely unusual for this area — plus lions, meerkats, otters, goats, donkeys, play areas and a farm shop/deli. Reviews consistently praise it as good value.</p>
+      <div class="flag">No picnics allowed on site, and the café can have long queues at peak times/school holidays.</div>
+      <div class="facts">
+        <div><b>Adult</b>~£6-10 (varies by source/date)</div>
+        <div><b>Open</b>Tue–Sat 10–5:30, Sun 10–4:30, closed Mon</div>
+        <div><b>Best for</b>Crocodile house, otters, play areas</div>
+      </div>
+      <div class="links"><a href="https://www.johnsonsofoldhurst.co.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="panel" id="heritage">
+<div class="trail">
+
+  <div class="stop">
+    <div class="marker"><span>11</span></div>
+    <div class="card">
+      <h2>Shuttleworth Collection &amp; Swiss Garden</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.0888,-0.3220" target="_blank">6.4 mi · ~14 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site for the current gallery.</p>
+      <p class="desc">Historic aircraft and vintage vehicle museum plus a landscaped Regency garden with peacocks, ponds and a grotto. One ticket covers both plus the Woodland Walk, valid for 30 days of return visits. More museum than toddler play, but the gardens are gentle and stroller-friendly.</p>
+      <div class="facts">
+        <div><b>Adult</b>~£16-18 (varies by promotion/date)</div>
+        <div><b>Child</b>15/17 and under free with a paying adult</div>
+        <div><b>Open</b>10am–5pm (summer), 10am–4pm (winter)</div>
+        <div><b>Best for</b>Aircraft, gardens, 30-day return ticket</div>
+      </div>
+      <div class="links"><a href="https://www.shuttleworth.org" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>13</span></div>
+    <div class="card">
+      <h2>Jordans Mill</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.0729,-0.2724" target="_blank">8.8 mi · ~19 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site for the current gallery.</p>
+      <p class="desc">Working watermill with a milling demonstration, riverside gardens, an adventure trail, and a restaurant/shop. Free entry to the grounds; the mill tour and activities are the paid part. One reviewer noted it's a little old for under-2s but still enjoyable.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free to grounds/shop; mill tour and children's activities charged separately</div>
+        <div><b>Open</b>9am–4pm daily</div>
+        <div><b>Best for</b>Riverside garden walk, café</div>
+      </div>
+      <div class="links"><a href="https://www.jordansmill.com" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>14</span></div>
+    <div class="card">
+      <h2>Wrest Park</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.0067,-0.4090" target="_blank">9.15 mi · ~19 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Wrest%20Park%20-%20view%20to%20pavilion%20-%20geograph.org.uk%20-%203964123.jpg?width=800" alt="Wrest Park, view to the pavilion" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Wrest%20Park%2C%20Bedfordshire%20-%20Long%20Canal%20%26%20Wrest%20House%20-%20geograph.org.uk%20-%203750076.jpg?width=800" alt="Wrest Park, Long Canal and Wrest House" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Geograph / Wikimedia Commons, CC BY-SA — no playground here, so these are the grounds themselves</div>
+      <p class="desc">90 acres of English Heritage formal gardens, canals, a walled garden and a small second-hand bookshop. Gentle rather than toddler-thrilling, but good for a picnic and a long stroller walk.</p>
+      <div class="flag">Cupcake — I couldn't pin down exact current ticket prices; English Heritage members go free (and up to 6 kids free per member), non-members should check the live price on the tickets page before travelling.</div>
+      <div class="facts">
+        <div><b>Entry</b>Free for EH members; check current non-member price</div>
+        <div><b>Open</b>10am–5pm (10am–4pm Fri)</div>
+        <div><b>Best for</b>Garden walk, picnic</div>
+      </div>
+      <div class="links"><a href="https://www.english-heritage.org.uk/visit/places/wrest-park/tickets-and-opening-times/" target="_blank">Official tickets page →</a></div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="marker"><span>23</span></div>
+    <div class="card">
+      <h2>Wimpole Home Farm</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1446,-0.0424" target="_blank">17.3 mi · ~30 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site.</p>
+      <p class="desc">National Trust estate with a working farm (shire horses, baby goats), a big playground, walled garden, and multiple cafés. Reviews are split on value.</p>
+      <div class="flag">One reviewer paid £21.50 for a nursery group visit and called it seriously overpriced; NT members go free, which changes the maths considerably if you're a member.</div>
+      <div class="facts">
+        <div><b>Adult</b>~£21.50 (non-member); free for NT members</div>
+        <div><b>Open</b>10:30am–4pm daily</div>
+        <div><b>Best for</b>Farm animals, playground, walled garden</div>
+      </div>
+      <div class="links"><a href="https://www.nationaltrust.org.uk/visit/cambridgeshire/wimpole" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>24</span></div>
+    <div class="card">
+      <h2>Leighton Buzzard Railway</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=51.9086,-0.6519" target="_blank">17.8 mi · ~29 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site.</p>
+      <p class="desc">Narrow-gauge steam/diesel heritage railway, 90-minute round trip with a stop at Stonehenge Works. Reviewed as a good length for a 3-year-old's attention span.</p>
+      <div class="flag">Only runs Sundays 10am–3pm as standard, plus additional seasonal/event dates — check the calendar before planning around it, it's not a daily operation.</div>
+      <div class="facts">
+        <div><b>Adult</b>~£11</div>
+        <div><b>Child</b>~£8; under 2s free</div>
+        <div><b>Open</b>Sundays 10–3 (standard), plus seasonal extra dates</div>
+        <div><b>Best for</b>Toddler-length train ride</div>
+      </div>
+      <div class="links"><a href="https://www.buzzrail.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>28</span></div>
+    <div class="card">
+      <h2>Knebworth House, Gardens &amp; Park</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=51.8835,-0.2051" target="_blank">20.4 mi · ~33 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site.</p>
+      <p class="desc">Adventure playground with Fort Knebworth, a 72-dinosaur trail through the woods, formal gardens with a maze, and the historic house itself (extra charge, guided tours only). Open daily through the summer holidays this month.</p>
+      <div class="facts">
+        <div><b>Gardens &amp; Park</b>£13.60 adult (discounted to 1 Sept), family of 4 from £50.75; under 3s free</div>
+        <div><b>House tour</b>+£7 adult / £6.50 child, extra</div>
+        <div><b>Open</b>Daily through summer holidays (weekends/bank holidays otherwise)</div>
+        <div><b>Best for</b>Adventure playground, dinosaur trail</div>
+      </div>
+      <div class="links"><a href="https://knebworthhouse.com" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="marker"><span>31</span></div>
+    <div class="card">
+      <h2>Audley End Enchanted Railway</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.0193,0.2178" target="_blank">29.1 mi · ~47 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site.</p>
+      <p class="desc">Narrow-gauge train ride through woodland past handcrafted fairy/goblin/dragon scenes, a big adventure playground, and a woodland café. Currently running "Enchanted Summer Adventure" (20 July–1 Sept), so this is the relevant pricing tier right now, not the cheaper off-peak rate.</p>
+      <div class="flag">Genuinely furthest-flung so far — this is a proper day trip, not a quick outing.</div>
+      <div class="facts">
+        <div><b>Enchanted Summer (20 Jul–1 Sept)</b>Adult/child over 92cm £14-16; child under 92cm £7-8; under 1 free</div>
+        <div><b>Standard Woodland Adventure Days (other dates)</b>Adult/child over 92cm £10-12; under 92cm £5-6</div>
+        <div><b>Open</b>Check calendar — not every day is a running day</div>
+        <div><b>Best for</b>Toddler-length train ride, fairy walk, playground</div>
+      </div>
+      <div class="links"><a href="https://audley-end-railway.co.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>32</span></div>
+    <div class="card">
+      <h2>Sacrewell Farm</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.5893,-0.4059" target="_blank">31.4 mi · ~49 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site.</p>
+      <p class="desc">Working farm with rare-breed animals, a restored 18th-century watermill, natural play and a large adventure playground — plus the Playbarn, an indoor soft play included free in your admission ticket. One reviewer specifically flagged there's no way to just pay for the play areas without the full farm ticket.</p>
+      <div class="facts">
+        <div><b>Adult</b>from £9.95</div>
+        <div><b>Child (2-12)</b>from £8.25; under 1 free</div>
+        <div><b>Open</b>9am–4:30pm daily</div>
+        <div><b>Best for</b>Farm + included indoor soft play, all in one ticket</div>
+      </div>
+      <div class="links"><a href="https://www.sacrewell.org.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>33</span></div>
+    <div class="card">
+      <h2>Burghley House</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.6425,-0.4524" target="_blank">34.9 mi · ~55 min drive — directions</a></div>
+      <p class="no-photo">No freely-licensed photos available — see their official site.</p>
+      <p class="desc">"Hide & Secrets" is a spy-themed woodland adventure play area with a dedicated toddler zone, included with Gardens access — you don't need the (separately charged) house tour for a good toddler day out. Sculpture Garden and Garden of Surprises included too. Summer discount runs 25 June–1 Sept.</p>
+      <div class="facts">
+        <div><b>Child (Gardens + Adventure Play)</b>from £8.50</div>
+        <div><b>Family ticket</b>from £35</div>
+        <div><b>House tour</b>Separate charge, not needed for the play area</div>
+        <div><b>Open</b>Daily except Fri, mid-March–1 Nov (weekends only in winter/Feb half-term)</div>
+        <div><b>Best for</b>Toddler-friendly adventure play, gardens</div>
+      </div>
+      <div class="links"><a href="https://burghley.co.uk" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="panel" id="cafe">
+<div class="trail">
+
+  <div class="stop">
+    <div class="marker"><span>5</span></div>
+    <div class="card">
+      <h2>Bromham Mill</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1453,-0.5245" target="_blank">3 mi · ~9 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bromham%20Mill%20-%20geograph.org.uk%20-%205002536.jpg?width=800" alt="Bromham Mill" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bromham%20Watermill%20-%20geograph.org.uk%20-%202931727.jpg?width=800" alt="Bromham Watermill" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bromham%20Mill%20-%20geograph.org.uk%20-%202931969.jpg?width=800" alt="Bromham Mill riverside" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Geograph / Wikimedia Commons, CC BY-SA</div>
+      <p class="desc">18th-century watermill on the Great Ouse, with a riverside meadow walk and the popular Mill Coffee Shop, complete with a fairy garden play area.</p>
+      <div class="flag">The mill building and gallery are currently closed for restoration. Only the coffee shop and grounds are open.</div>
+      <div class="facts">
+        <div><b>Entry</b>Free (grounds/café)</div>
+        <div><b>Parking</b>Free, on-site (uneven surface)</div>
+        <div><b>Open</b>Tue–Sat 9:30–4, Sun 9:30–3, closed Mon</div>
+        <div><b>Best for</b>Café + short riverside walk</div>
+      </div>
+      <div class="links"><a href="https://themillcoffeeshop.co.uk/" target="_blank">Coffee shop site →</a></div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="marker"><span>6</span></div>
+    <div class="card">
+      <h2>Danish Camp</h2>
+      <div class="meta-top"><a href="https://www.google.com/maps/dir/?api=1&destination=52.1396,-0.3752" target="_blank">3.3 mi · ~9 min drive — directions</a></div>
+      <div class="photos">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/River%20Great%20Ouse%20-%20geograph.org.uk%20-%204685475.jpg?width=800" alt="River Great Ouse near Danish Camp" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/New%20bench%20near%20Danish%20Camp%20-%20geograph.org.uk%20-%204685519.jpg?width=800" alt="Bench near Danish Camp" onerror="handleImgError(this)">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/The%20River%20Great%20Ouse%20at%20Willington%20-%20geograph.org.uk%20-%204543210.jpg?width=800" alt="River Great Ouse at Willington" onerror="handleImgError(this)">
+      </div>
+      <div class="credit">Photos: Geograph / Wikimedia Commons, CC BY-SA</div>
+      <p class="desc">Norwegian log-cabin café on the Great Ouse, with a wildfowl collection, and boat/cycle hire in season. Live music one Friday evening a month — not daytime, so a partial match for your live-music ask.</p>
+      <div class="facts">
+        <div><b>Entry</b>Free (grounds)</div>
+        <div><b>Parking</b>Free, on-site</div>
+        <div><b>Open</b>Wed–Sun 9–5, closed Mon/Tue</div>
+        <div><b>Best for</b>Café, wildfowl, cycle path</div>
+      </div>
+      <div class="links"><a href="https://danishcamp.co.uk/" target="_blank">Official page →</a></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<footer>Stops 1–33, nearest to MK40 3RH · This closes out the original Facebook list plus gap-check finds (indoor soft play, museums, swimming) at every distance band. Excluded throughout: "Grange Farm, Cople" and "Old MacDonald's Farm" (couldn't verify either as real, correctly-located attractions).</footer>
+
+<script>
+  function handleImgError(img){
+    var fallback = document.createElement('div');
+    fallback.className = 'photo-fallback';
+    fallback.textContent = img.alt;
+    img.replaceWith(fallback);
+  }
+  document.querySelectorAll('.tab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+</script>
+
+</body>
+</html>
