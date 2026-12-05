@@ -92,10 +92,11 @@ function place(s){
  go.append(link(`🚗 ${s.drive[0]} mi · ${s.drive[1]} min`,dir(s,"driving")));
  let hours=s.o&&$("p",{},$("b",{textContent:s.o+" "}),s.ou&&link(...s.ou));
  const cur=s.y&&s.y.find(now), week=s.h||cur?.[4];
- const year=s.y&&$("div",{},$("h3",{textContent:"📅 Through the year"}),$("ul",{},...s.y.map(r=>$("li",{className:now(r)?"now":""},$("b",{textContent:r[2]+": "}),r[3]))));
+ const year=s.y&&$("details",{},$("summary",{textContent:"📅 Through the year"}),$("ul",{},...s.y.map(r=>$("li",{className:now(r)?"now":""},$("b",{textContent:r[2]+": "}),r[3]))));
+ const nowline=!week&&cur&&$("p",{},$("b",{textContent:"📅 Now: "}),cur[3]);
  if(week){const label=s.hl?s.hl+", today":"Today";
   hours=$("details",{},$("summary",{textContent:`🕒 ${label}: ${week[today]}`}),$("table",{},...week.map((h,i)=>$("tr",{className:i===today?"now":""},$("td",{textContent:days[i]}),$("td",{textContent:h})))))}
- return card(s.c,$("h2",{},link(s.n,s.u)),s.i.length&&$("div",{className:"photos"},...s.i.map(photo)),$("p",{textContent:s.d}),go,s.age&&$("p",{className:"age"},$("b",{textContent:"👶 At 2: "}),s.age),hours,year,
+ return card(s.c,$("h2",{},link(s.n,s.u)),s.i.length&&$("div",{className:"photos"},...s.i.map(photo)),$("p",{textContent:s.d}),go,s.age&&$("p",{className:"age"},$("b",{textContent:"👶 At 2: "}),s.age),hours,nowline,year,
   $("h3",{textContent:"🎟️ Prices"}),$("ul",{},...s.p.map(t=>$("li",{textContent:t}))),s.pu&&$("p",{},link("Full price list",s.pu)),
   $("p",{},$("b",{textContent:"🅿️ Parking: "}),s.k),s.f&&$("p",{className:"flag",textContent:"⚠️ "+s.f}));
 }
