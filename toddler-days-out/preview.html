@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Little Days Out: Tyneside</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--cream:#fff8e7;--ink:#17324d;--coral:#ff5a5f;--sun:#ffc531;--sea:#00a6a6}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 ui-rounded,"Nunito",system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:linear-gradient(160deg,#00b8d4,var(--sea));color:#fff;text-align:center;padding:26px 16px 30px;position:relative;border-bottom:10px solid var(--sun)}
+header h1{margin:0;font-size:2rem;line-height:1.1;text-shadow:0 3px 0 rgba(0,0,0,.18)}header p{margin:8px 0 0;font-weight:700}
+nav{position:sticky;top:0;z-index:1000;display:flex;gap:8px;overflow-x:auto;padding:10px;background:var(--cream);box-shadow:0 3px 8px rgba(0,0,0,.1)}
+nav button{flex:none;border:2px solid var(--c);background:#fff;color:var(--ink);border-radius:30px;padding:8px 14px;font:700 .85rem inherit;font-family:inherit}
+nav button.on{background:var(--c);color:#fff}
+main{max-width:720px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:20px;border-top:8px solid var(--c);box-shadow:0 5px 16px rgba(23,50,77,.12);padding:16px;margin-bottom:20px;min-width:0}
+h2{margin:0 0 6px;font-size:1.25rem}h2 a{color:var(--ink);text-decoration-color:var(--c);text-decoration-thickness:3px}
+a{color:#006d77}p{margin:8px 0}
+.photos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;min-width:0;margin:10px 0}
+figure{margin:0;flex:0 0 84%;scroll-snap-align:start;min-width:0}figure img,.fallback{width:100%;height:190px;object-fit:cover;border-radius:14px;background:#e6f6f6;display:block}
+.fallback{display:flex;align-items:center;justify-content:center;text-align:center;padding:12px}figcaption{font-size:.7rem;opacity:.75}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.go a{background:var(--ink);color:#fff;text-decoration:none;border-radius:30px;padding:9px 13px;font-weight:700;font-size:.82rem}
+.flag{background:#fff0c2;border-left:5px solid var(--sun);border-radius:8px;padding:8px 10px;font-size:.88rem}
+details{background:#eefafa;border-radius:12px;padding:8px 12px;margin:8px 0}summary{font-weight:800;cursor:pointer}
+table{border-collapse:collapse;margin-top:6px}td{padding:1px 16px 1px 0}.now{font-weight:800;color:#d62f45}li.now{color:var(--ink);background:#ffe3e4;border-radius:6px}.age{background:#e9f7e4;border-radius:12px;padding:8px 12px}
+ul{margin:6px 0;padding-left:20px}h3{margin:12px 0 0;font-size:.95rem}
+.when{display:inline-block;background:var(--coral);color:#fff;border-radius:20px;padding:2px 10px;font-weight:800;font-size:.78rem}
+#map{height:70vh;border-radius:20px}.key{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;margin:10px 0}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px}
+footer{text-align:center;font-size:.8rem;padding:10px 16px 30px;opacity:.8}
+</style></head><body>
+<header><h1>🎈 Little Days Out 🌊</h1><p>Family fun around Tyneside, from Home</p></header>
+<nav id="nav"></nav><main id="main"></main>
+<footer>Prices and hours checked 5 December 2026. Distances and times are from Home along mapped routes, without traffic. Direction buttons start from where you are. Prices and notes are for a 2-year-old and grown-ups.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+window.EVENTS_UPDATED="2026-12-05";
+window.EVENTS=[
+{t:"North Shields Christmas Market",w:"Northumberland Square and Howard Street",d:["2026-12-05","2026-12-06"],x:"Festive stalls, food and fairground rides. Free children's crafts at North Shields library, 10:00 - 16:00.",u:"https://www.northumberlandgazette.co.uk/news/popular-christmas-market-returns-to-north-tyneside-this-weekend-9388629"},
+{t:"Santa's Grotto",w:"Tynemouth Park",d:["2026-12-05"],x:"£25 for one child, £20 each for two or more, adults £2.50, under-1s free with a paying child.",f:"Six dates are listed but only 5 December is confirmed here. Prices come from a listings site.",u:"https://littlenorthexplorers.co.uk/guides/christmas-activities-north-east"},
+{t:"A Community Christmas",w:"Tynemouth Priory and Castle",d:["2026-12-06"],x:"11:00 - 16:00. Free for English Heritage members and, with proof, residents of NE25 to NE30.",u:"https://www.english-heritage.org.uk/visit/places/tynemouth-priory-and-castle/"},
+{t:"Elf Express",w:"Stephenson Steam Railway",d:["2026-12-05","2026-12-06","2026-12-12","2026-12-13","2026-12-19","2026-12-20","2026-12-22","2026-12-23"],x:"Elf show, train ride and a gift from Santa. 09:45, 11:15, 12:45, 14:15 or 15:45. From £20.50. Book ahead, no refunds.",f:"Under-1 ticket rules are not stated.",u:"https://www.northeastmuseums.org.uk/stephensonsteamrailway/whats-on/elf-express"},
+{t:"Winter Warmers train rides",w:"Stephenson Steam Railway",d:["2026-12-30","2026-12-31"],x:"Heritage train rides with free museum entry. Pre-booking essential.",u:"https://newcastlegateshead.com/events/2849021-winter-warmers-train-rides-with-free-museum-entrance-stephenson-steam-railway"}
+];
+</script>
+<script>
+const TABS=[["now","⭐ Next 4 weeks","#ff5a5f"],["soft","🧸 Soft plays","#8e5bd9"],["museum","🚂 Museums & arts","#e8710a"],["swim","🏊 Swimming","#0086d6"],["park","🌳 Town parks","#2e9e4f"],["coast","🏖️ Coast","#00a6a6"],["country","🥾 Country parks","#6a8f1f"],["farm","🐑 Farms & animals","#b7791f"],["heritage","🏰 Heritage & gardens","#c2417a"],["cafe","☕ Cafés","#a0522d"],["map","🗺️ Map","#17324d"]];
+const closed="Closed", all=h=>Array(7).fill(h), wk=(mon,tf,ss)=>[mon,tf,tf,tf,tf,ss,ss], wk2=(w,e)=>[w,w,w,w,w,e,e];
+const S=[
+{c:"park",n:"Northumberland Park",u:"https://www.northtyneside.gov.uk/sport-and-leisure/outdoor-spaces/parks-and-play-sites/northumberland-park-and-play-site",ll:[55.01615,-1.43483],walk:[0.2,5],drive:[0.6,2],
+d:"A Victorian park with a multi-age play area, duck pond, woodland and lakeside walks, sculpture trail, tea room and public toilets.",
+p:["Free"],k:"Free, on King Edward Road and Tynemouth Road. Be considerate of residents.",hl:"Visitor centre",f:"Times are the council's visitor centre hours; its pages differ by 15 minutes on summer closing, and Google shows 10:00 - 16:00 now. The tea room opens from 10:30 and can close early.",
+age:"Free. A visitor review describes the young children's play park as fully enclosed. Watch for the duck pond. Public toilets have baby changing (listed 10:00 - 16:00).",y:[["04-01","09-30","Apr to Sept","Weekdays 07:30 - 19:00, weekends 09:30 - 18:00",wk2("07:30 - 19:00","09:30 - 18:00")],["10-01","03-31","Oct to Mar","Daily 09:30 - 16:00",all("09:30 - 16:00")]],i:[["Bandstand,_Northumberland_Park,_North_Shields_-_geograph.org.uk_-_7935669.jpg","Bandstand"],["Sign_at_Northumberland_Park_-_geograph.org.uk_-_1126554.jpg","Park sign"]]},
+{c:"park",n:"Tynemouth Park",u:"https://www.tynemouthpark.com/attraction/jungle-wipeout/",ll:[55.02561,-1.43007],walk:[0.7,16],drive:[0.7,2],
+d:"Seafront park above Longsands with a play park, boating lake, Jungle Wipeout inflatables (with an under-4s section), adventure golf, pirate maze, café and toilets.",
+p:["Park entry: free", "Jungle Wipeout: 4 and under £6, 5 and over £7", "Adventure golf: about £5 to £7", "Boat hire: about £5"],k:"Along Grand Parade. Cost not confirmed.",f:"Exact attraction season dates are not published. Golf and boat prices come from older third-party listings.",
+age:"Jungle Wipeout is £6 and has Kontiki Island, an area only for under 4s. The park and play park are free.",y:[[0,0,"All year","Park and play park"],[0,0,"Jungle Wipeout","Listed 10:00 - 17:00 on weekdays, weekends and school holidays. Outdoor: sessions change with season and weather. Ring 0191 258 7593"],[0,0,"Boating lake","Boat hire is a summer activity"]],i:[["'Big_Boys_Toys',_Boating_Lake,_Tynemouth_Park_-_geograph.org.uk_-_7505404.jpg","Boating lake"]]},
+{c:"coast",n:"Longsands Beach",u:"https://www.northtyneside.gov.uk/sport-and-leisure/outdoor-spaces/beaches-and-open-water/longsands-beach",ll:[55.027895,-1.42735],walk:[0.9,19],drive:[0.9,3],
+d:"A long sandy beach below Tynemouth Park for sandcastles, paddling and big skies.",p:["Free"],k:"Along Grand Parade. Cost not confirmed.",o:"Open beach, no set hours.",
+age:"Free. Stay within arm's reach at the water: the council warns of rip currents and the rising tide.",y:[["05-01","09-30","May to Sept","No dogs on the southern end; dogs allowed at the northern end"],["10-01","04-30","Oct to Apr","Dog ban lifted"],[0,0,"Lifeguards","Summer only. In 2026: 23 May to 6 Sept, with 10:00 - 18:00 published for the opening weekend"]],i:[["Longsands,_Tynemouth_(geograph_6913231).jpg","Longsands"],["Long_Sands,_near_Tynemouth_-_geograph.org.uk_-_5820159.jpg","Long Sands"],["Long_Sands,_Tynemouth_-_geograph.org.uk_-_1636099.jpg","The sands"],["Sharpness_Point,_Tynemouth_from_the_Long_Sands_-_geograph.org.uk_-_92994.jpg","Towards Sharpness Point"]]},
+{c:"soft",n:"Kiki's Kabin",u:"https://www.kikiskabin.co.uk/contact/",ll:[55.01203,-1.44481],walk:[0.7,16],drive:[0.9,3],
+d:"Large soft play and café in a former church, with a multi-level frame, toddler areas and a bouncy castle. Ages 0 to 12. 34 Albion Road. Phone 0191 296 4944.",
+p:["6 months to 3 years, Tue to Fri: £4.75", "6 months to 3 years, weekends and school holidays: £6", "Over 4s: £7", "Baby sensory: £4", "Adults: £1"],k:"Not confirmed.",h:wk(closed,"10:00 - 17:45","10:00 - 15:45"),f:"The venue's page also shows older hours (Tue to Sat 09:30 - 18:00, Sun 10:00 - 18:00) and older prices. It may close early without bookings or for private hire. Ring first.",age:"£4.75 Tuesday to Friday, £6 weekends and school holidays, plus £1 per adult. Has separate toddler areas.",y:[[0,0,"All year","Indoors. Closed Mondays on the current listing"]],i:[]},
+{c:"swim",n:"Tynemouth Pool",u:"https://www.northtyneside.gov.uk/sport-and-leisure/sport-and-leisure-directory/tynemouth-pool",ll:[55.02217,-1.45421],walk:[1.1,23],drive:[1.6,4],
+d:"The nearest council pool, on Preston Road North, with a small pool and family changing cubicles.",
+p:["Under 5: £1.70", "Adult: £7.00", "Family swim: £23.90", "Weekday off-peak with easecard, 09:00 - 15:00 in term time: £2.20"],pu:"https://www.northtyneside.gov.uk/sport-and-leisure/sport-and-leisure-prices/tynemouth-pool",k:"On-site car park; six disabled bays. Cost not confirmed.",o:"Public and toddler swim times change weekly.",ou:["Pool timetable","https://www.northtyneside.gov.uk/sport-and-leisure/leisure-centre-timetables/pool-programmes/tynemouth-pool"],f:"The council's price table layout makes the under-5 price unclear. Check at the desk.",age:"£1.70 (under 5 price). Under 4s need one person aged 16 or over each. Small pool listed at 30°C, main pool 28°C.",y:[[0,0,"All year","Indoors. Check the timetable, especially in school holidays"]],i:[]},
+{c:"swim",n:"Waves, Whitley Bay",u:"https://www.northtyneside.gov.uk/sport-and-leisure/sport-and-leisure-directory/waves",ll:[55.0525,-1.4531],drive:[2.7,8],
+d:"Leisure pool with a wave machine, slides, a pirate ship play pool, learner pool, soft play and café.",
+p:["Under 5: £1.90", "Adult: £8.00", "Junior: £5.40", "Family swim: £27.10", "Soft play: £4.20"],pu:"https://www.northtyneside.gov.uk/sport-and-leisure/sport-and-leisure-prices/waves",k:"Free, three-hour limit; permits at reception if needed.",hl:"Building",h:["06:30 - 21:30","06:30 - 21:30","06:30 - 21:30","06:30 - 21:30","06:30 - 20:00","08:00 - 18:00","08:00 - 18:00"],f:"Hours are from the Google listing; other sites show 17:00 closing at weekends. Pool and soft play sessions differ from building hours.",age:"£1.90 (under 5 price). Under 4s need one person aged 16 or over each. Both pools listed at 30°C, so a good cold-day choice. Check soft play age limits at the desk.",y:[[0,0,"All year","Indoors. Pool sessions change in school holidays"]],i:[]},
+{c:"museum",n:"Stephenson Steam Railway",u:"https://www.northeastmuseums.org.uk/stephensonsteamrailway/visit",ll:[55.01666,-1.49742],drive:[4.1,9],
+d:"Railway museum with historic locomotives and heritage train rides.",p:["Museum: free, donations welcome", "Heritage train ride: age 4 and under free; adult £11 (£9 without donation)", "Miniature railway: £4 day ticket or £1.50 a trip"],k:"Free, 74 spaces plus overflow.",
+age:"Museum free, and age 4 and under ride heritage trains free. The round trip is 35 to 40 minutes, a long sit at 2. Special events have their own tickets.",y:[["01-01","03-31","Jan to Mar","Closed"],["04-01","11-01","Apr to 1 Nov","Selected days, 11:00 - 16:00: usually weekends and school holiday Thursdays. Train rides on selected days, mostly Sundays"],["11-02","11-30","2 to 30 Nov","Closed"],["12-01","12-31","December","Event days only. 2026: Elf Express 5, 6, 12, 13, 19, 20, 22, 23; Winter Warmers 30, 31"]],f:"This is the 2026 pattern. 2027 dates are not published yet, so check before travelling.",i:[["E4_in_the_Stephenson_Railway_Museum.JPG","Locomotive E4"],["401_in_the_Stephenson_Railway_Museum.JPG","Locomotive 401"],["3267_in_the_Stephenson_Railway_Museum_(1).JPG","Motor parcel van 3267"],["RSH_No.1_'Ted_Garret'.jpg","Ted Garrett"]]},
+{c:"heritage",n:"Tynemouth Priory and Castle",u:"https://www.english-heritage.org.uk/visit/places/tynemouth-priory-and-castle/",ll:[55.01752,-1.41742],walk:[0.9,19],drive:[0.9,4],
+d:"Priory ruins, castle and wartime gun batteries on the headland, with room to explore. Some areas are closed for maintenance.",p:["Under 5: free", "Adult: £7.65 to £9.26 by season", "Child 5 to 17: £3.82 to £4.59", "English Heritage members: free", "20% off on the day if you show a Metro, bus, ferry or cycle ticket"],k:"No general car park on site; village parking nearby.",f:"Season dates and ticket prices are from a local guide covering March 2026 to March 2027, not confirmed by English Heritage. Dates may shift by a few days in other years. Some areas are closed for maintenance and a discount may apply. Last entry is before closing time.",
+age:"Free for under 5s (book a free infant ticket if booking ahead). Grass to explore, but steep steps at the gatehouse and gun battery and some cobbles and gravel: hold hands, and expect awkward pushchair stretches. Baby changing available.",y:[["03-28","10-24","28 Mar to 24 Oct","Daily 10:00 - 17:00",all("10:00 - 17:00")],["10-25","11-01","25 Oct to 1 Nov","Daily 10:00 - 16:00",all("10:00 - 16:00")],["11-02","02-12","2 Nov to 12 Feb","Sat and Sun 10:00 - 16:00. Closed 24 to 26 Dec",wk2(closed,"10:00 - 16:00")],["02-13","02-21","13 to 21 Feb","Daily 10:00 - 16:00",all("10:00 - 16:00")],["02-22","03-27","22 Feb to late Mar","Sat and Sun 10:00 - 16:00",wk2(closed,"10:00 - 16:00")]],i:[["TynemouthPriory.jpg","Priory remains"],["Tynemouth_Castle_and_Priory_(7352532508).jpg","Castle and priory"],["TynemouthCastle-2005-03-08.jpg","Castle gatehouse"],["Gun_emplacements_at_Tynemouth_Castle_and_Priory_September_2022.jpg","Gun emplacements"]]}
+];
+const $=(t,a={},...k)=>{const e=Object.assign(document.createElement(t),a);e.append(...k.filter(Boolean));return e};
+const link=(t,u)=>$("a",{href:u,target:"_blank",rel:"noopener",textContent:t});
+const col=c=>TABS.find(t=>t[0]===c)[2];
+const dir=(s,m)=>`https://www.google.com/maps/dir/?api=1&destination=${s.ll}&travelmode=${m}`;
+const today=(new Date().getDay()+6)%7, days=["Mon","Tue","Weds","Thurs","Fri","Sat","Sun"];
+const card=(c,...k)=>{const e=$("article",{className:"card"},...k);e.style.setProperty("--c",col(c));return e};
+function photo([file,alt]){
+ const img=$("img",{src:"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file)+"?width=800",alt,loading:"lazy"});
+ img.onerror=()=>img.replaceWith($("div",{className:"fallback",textContent:alt}));
+ const cr=link("Photo credit and licence","https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(file));
+ cr.dataset.file=file.replace(/_/g," ");
+ return $("figure",{},img,$("figcaption",{},alt+". ",cr));
+}
+const md=new Date().toLocaleDateString("en-CA").slice(5);
+const now=r=>r[0]&&(r[0]<=r[1]?md>=r[0]&&md<=r[1]:md>=r[0]||md<=r[1]);
+function place(s){
+ const go=$("div",{className:"go"});
+ if(s.walk&&s.walk[1]<30)go.append(link(`🚶 ${s.walk[0]} mi · ${s.walk[1]} min`,dir(s,"walking")));
+ go.append(link(`🚗 ${s.drive[0]} mi · ${s.drive[1]} min`,dir(s,"driving")));
+ let hours=s.o&&$("p",{},$("b",{textContent:s.o+" "}),s.ou&&link(...s.ou));
+ const cur=s.y&&s.y.find(now), week=s.h||cur?.[4];
+ const year=s.y&&$("div",{},$("h3",{textContent:"📅 Through the year"}),$("ul",{},...s.y.map(r=>$("li",{className:now(r)?"now":""},$("b",{textContent:r[2]+": "}),r[3]))));
+ if(week){const label=s.hl?s.hl+", today":"Today";
+  hours=$("details",{},$("summary",{textContent:`🕒 ${label}: ${week[today]}`}),$("table",{},...week.map((h,i)=>$("tr",{className:i===today?"now":""},$("td",{textContent:days[i]}),$("td",{textContent:h})))))}
+ return card(s.c,$("h2",{},link(s.n,s.u)),s.i.length&&$("div",{className:"photos"},...s.i.map(photo)),$("p",{textContent:s.d}),go,s.age&&$("p",{className:"age"},$("b",{textContent:"👶 At 2: "}),s.age),hours,year,
+  $("h3",{textContent:"🎟️ Prices"}),$("ul",{},...s.p.map(t=>$("li",{textContent:t}))),s.pu&&$("p",{},link("Full price list",s.pu)),
+  $("p",{},$("b",{textContent:"🅿️ Parking: "}),s.k),s.f&&$("p",{className:"flag",textContent:"⚠️ "+s.f}));
+}
+function events(){
+ const iso=d=>d.toLocaleDateString("en-CA"),a=new Date(),b=new Date();b.setDate(b.getDate()+28);
+ const nice=d=>new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+ const list=(window.EVENTS||[]).map(e=>({...e,n:e.d.filter(d=>d>=iso(a)&&d<=iso(b))})).filter(e=>e.n.length).sort((x,y)=>x.n[0].localeCompare(y.n[0]));
+ const out=list.map(e=>card("now",$("span",{className:"when",textContent:e.n.map(nice).join(" · ")}),$("h2",{},link(e.t,e.u)),$("p",{},$("b",{textContent:e.w})),$("p",{textContent:e.x}),e.f&&$("p",{className:"flag",textContent:"⚠️ "+e.f})));
+ if(!out.length)out.push($("p",{textContent:"No events listed for the next 4 weeks."}));
+ if(window.EVENTS_UPDATED)out.push($("p",{textContent:"Events last updated "+nice(window.EVENTS_UPDATED)+"."}));
+ return out;
+}
+let map;
+for(const [id,label,c] of TABS){
+ const btn=$("button",{textContent:label,id:"b-"+id});btn.style.setProperty("--c",c);btn.onclick=()=>show(id);nav.append(btn);
+ const sec=$("section",{id,hidden:true});
+ if(id==="now")sec.append(...events());
+ else if(id==="map"){const key=$("div",{className:"key"},...TABS.slice(1,-1).filter(t=>S.some(s=>s.c===t[0])).map(t=>{const i=$("i");i.style.background=t[2];return $("span",{},i,t[1])}));sec.append(key,$("div",{id:"map"}))}
+ else{const l=S.filter(s=>s.c===id).sort((x,y)=>x.drive[0]-y.drive[0]);sec.append(...(l.length?l.map(place):[$("p",{textContent:"Coming soon."})]))}
+ main.append(sec);
+}
+function show(id){
+ for(const [t] of TABS){document.getElementById(t).hidden=t!==id;document.getElementById("b-"+t).classList.toggle("on",t===id)}
+ scrollTo({top:0});
+ if(id==="map"&&window.L&&!map){
+  map=L.map("map");L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+  S.forEach(s=>L.circleMarker(s.ll,{radius:10,color:"#fff",weight:3,fillColor:col(s.c),fillOpacity:1}).addTo(map).bindPopup($("div",{},$("b",{textContent:s.n}),$("br"),link("Get directions",dir(s,"driving")))));
+  map.fitBounds(S.map(s=>s.ll),{padding:[30,30]});
+ }
+}
+show("now");
+const links=[...document.querySelectorAll("a[data-file]")];
+if(links.length)fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles="+encodeURIComponent(links.map(a=>"File:"+a.dataset.file).join("|")))
+.then(r=>r.json()).then(j=>Object.values(j.query.pages).forEach(p=>{const m=p.imageinfo?.[0].extmetadata;if(!m)return;
+ const who=new DOMParser().parseFromString(m.Artist?.value||"","text/html").body.textContent.trim();
+ links.filter(a=>"File:"+a.dataset.file===p.title).forEach(a=>a.textContent=[who&&"© "+who,m.LicenseShortName?.value].filter(Boolean).join(", ")||a.textContent)})).catch(()=>{});
+</script></body></html>
