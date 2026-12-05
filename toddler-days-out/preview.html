@@ -23,13 +23,16 @@ details{background:#eefafa;border-radius:12px;padding:8px 12px;margin:8px 0}summ
 table{border-collapse:collapse;margin-top:6px}td{padding:1px 16px 1px 0}.now{font-weight:800;color:#d62f45}li.now{color:var(--ink);background:#ffe3e4;border-radius:6px}.age{background:#e9f7e4;border-radius:12px;padding:8px 12px}
 ul{margin:6px 0;padding-left:20px}h3{margin:12px 0 0;font-size:.95rem}
 .when{display:inline-block;background:var(--coral);color:#fff;border-radius:20px;padding:2px 10px;font-weight:800;font-size:.78rem}
+.tap{cursor:pointer}.tag{display:inline-block;background:#e8edff;border-radius:20px;padding:2px 10px;font-size:.75rem;font-weight:800}.day{margin:18px 0 10px;font-size:1.3rem;border-bottom:3px solid var(--ink)}
+dialog{border:0;border-radius:20px;border-top:8px solid #3b5bdb;color:var(--ink);max-width:min(440px,92vw);padding:18px}dialog::backdrop{background:rgba(23,50,77,.6)}dialog button{background:var(--ink);color:#fff;border:0;border-radius:30px;padding:9px 18px;font:700 .9rem inherit}
 #map{height:70vh;border-radius:20px}.key{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;margin:10px 0}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px}
 footer{text-align:center;font-size:.8rem;padding:10px 16px 30px;opacity:.8}
 </style></head><body>
 <header><h1>🎈 Little Days Out 🌊</h1><p>Family fun around Tyneside, from Home</p></header>
 <nav id="nav"></nav><main id="main"></main>
-<footer>Prices and hours checked 5 December 2026. Distances and times are from Home along mapped routes, without traffic. Direction buttons start from where you are. Prices and notes are for a 2-year-old and grown-ups.</footer>
+<footer>Prices, hours and sessions checked 5 December 2026. Distances and times are from Home along mapped routes, without traffic. Direction buttons start from where you are. Prices and notes are for a 2-year-old and grown-ups.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<dialog id="pop"></dialog>
 <script>
 window.EVENTS_UPDATED="2026-12-05";
 window.EVENTS=[{t:"Enchanted Elf Journey",w:"Whitehouse Farm Centre, near Morpeth",d:["2026-12-05","2026-12-06","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-15","2026-12-16","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24"],x:"Pre-booked Christmas event. The farm is otherwise closed to general visitors.",f:"Price and availability not confirmed.",u:"https://whitehousefarmcentre.co.uk/faqs/what-dates-will-be-available/"},
@@ -41,7 +44,7 @@ window.EVENTS=[{t:"Enchanted Elf Journey",w:"Whitehouse Farm Centre, near Morpet
 ];
 </script>
 <script>
-const TABS=[["now","⭐ Next 4 weeks","#ff5a5f"],["soft","🧸 Soft plays","#8e5bd9"],["museum","🚂 Museums & arts","#e8710a"],["swim","🏊 Swimming","#0086d6"],["park","🌳 Town parks","#2e9e4f"],["coast","🏖️ Coast","#00a6a6"],["country","🥾 Country parks","#6a8f1f"],["farm","🐑 Farms & animals","#b7791f"],["heritage","🏰 Heritage & gardens","#c2417a"],["cafe","☕ Cafés","#a0522d"],["map","🗺️ Map","#17324d"]];
+const TABS=[["now","⭐ Next 4 weeks","#ff5a5f"],["hubs","🤝 Family Hubs","#3b5bdb"],["soft","🧸 Soft plays","#8e5bd9"],["museum","🚂 Museums & arts","#e8710a"],["swim","🏊 Swimming","#0086d6"],["park","🌳 Town parks","#2e9e4f"],["coast","🏖️ Coast","#00a6a6"],["country","🥾 Country parks","#6a8f1f"],["farm","🐑 Farms & animals","#b7791f"],["heritage","🏰 Heritage & gardens","#c2417a"],["cafe","☕ Cafés","#a0522d"],["map","🗺️ Map","#17324d"]];
 const closed="Closed", all=h=>Array(7).fill(h), wk=(mon,tf,ss)=>[mon,tf,tf,tf,tf,ss,ss], wk2=(w,e)=>[w,w,w,w,w,e,e];
 const S=[
 {c:"park",n:"Northumberland Park",u:"https://www.northtyneside.gov.uk/sport-and-leisure/outdoor-spaces/parks-and-play-sites/northumberland-park-and-play-site",ll:[55.01615,-1.43483],walk:[0.2,5],drive:[0.6,2],
@@ -150,12 +153,62 @@ function events(){
  if(window.EVENTS_UPDATED)out.push($("p",{textContent:"Events last updated "+nice(window.EVENTS_UPDATED)+"."}));
  return out;
 }
+const NT="https://www.northtyneside.gov.uk/help-and-support-north-tyneside/best-start-family-hubs/";
+const HUB={
+ riverside:["Riverside Family Hub","Minton Lane, North Shields NE29 6DQ",[2.3,7],"01916438899",NT+"best-start-family-hub-directory/riverside"],
+ howdon:["Howdon Family Hub","11a Howdon Lane, Wallsend NE28 0AL",[3.4,9],"01916432229",NT+"best-start-family-hub-directory/howdon-best"],
+ shiremoor:["Shiremoor Family Hub","9 Bridge Terrace, Shiremoor NE27 0TA",[4.6,11],"01916432110",NT+"best-start-family-hub-directory/shiremoor"],
+ hadrian:["Hadrian Park Primary School","Addington Drive, Wallsend NE28 9RT",[4.4,9]],
+ whitley:["Whitley Bay Community Hub and Library","York Road, Whitley Bay NE26 1AB",[2,6]],
+ forest:["Forest Hall Library","Whitfield Road, Forest Hall NE12 7LJ",[7.4,14]],
+ wallsend:["Wallsend Community Hub and Library","16 The Forum, Wallsend NE28 8JR",[5.7,11]]};
+Object.entries({riverside:[55.00207,-1.46011],howdon:[54.99637,-1.49489],shiremoor:[55.0375,-1.50553],hadrian:[55.01459,-1.51142],whitley:[55.04271,-1.44562],forest:[55.02251,-1.56579],wallsend:[54.99199,-1.535]}).forEach(([k,v])=>HUB[k].ll=v);
+// [day (0=Sun), time, venue]
+const SESS=[[1,"9:30 - 11:00am","riverside"],[1,"1:30 - 3:00pm","howdon"],[2,"1:30 - 3:00pm","howdon"],[3,"9:30 - 11:00am","hadrian"],[3,"1:30 - 3:00pm","riverside"],[3,"1:30 - 3:00pm","whitley"],[4,"10:00 - 11:30am","forest"],[4,"1:30 - 3:00pm","shiremoor"],[5,"1:30 - 3:00pm","shiremoor"],[5,"1:30 - 3:00pm","wallsend"]];
+// school holidays and bank holiday, North Tyneside Council: [first day off, last day off, name]
+const HOLS=[["2026-10-24","2026-11-01","October half term"],["2026-12-19","2027-01-03","Christmas holidays"],["2027-02-13","2027-02-21","February half term"],["2027-03-26","2027-04-11","Easter holidays"],["2027-05-03","2027-05-03","May bank holiday"],["2027-05-29","2027-06-06","Spring half term"],["2027-07-22","2027-08-31","Summer holidays"]];
+const TERMS_END="2027-08-31", INFO="Stay, Play and Learn is for children aged 0 to 5, so brothers and sisters can come too. It has more craft activities, and supports communication and language, physical development, and personal, social and emotional development.";
+function pop(s){
+ const [n,,,tel,u]=HUB[s[2]], d=document.getElementById("pop");
+ const close=$("button",{textContent:"Close"});close.onclick=()=>d.close();
+ d.replaceChildren($("h2",{textContent:"Stay, Play and Learn"}),$("p",{},$("b",{textContent:s[1]+", "+n})),$("p",{textContent:INFO}),tel&&$("p",{},link("📞 "+tel.replace(/(\d{4})(\d{3})/,"$1 $2 "),"tel:"+tel)),u&&$("p",{},link("Hub page",u)),close);
+ d.showModal();
+}
+function hubs(){
+ const iso=d=>d.toLocaleDateString("en-CA"), at=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()+n);return d};
+ const off=d=>HOLS.find(h=>iso(d)>=h[0]&&iso(d)<=h[1]);
+ const today=iso(at(0)), out=[card("hubs",$("h2",{textContent:"Stay, Play and Learn"}),$("p",{},$("b",{textContent:"Free sessions for ages 0 to 5, term time only. Tap a card for more."})),
+  $("p",{},link("Join the Family Hubs (one membership covers all hubs)",NT+"join-best-start-family-hub")),
+  $("p",{},link("Council timetable",NT.replace("best-start-family-hubs/","family-hubs/whats-family-hubs"))),
+  $("p",{className:"flag",textContent:"⚠️ Ring the hub before a first visit: the council timetable has no date on it and does not say whether to book. Holiday breaks here follow North Tyneside school dates."}))];
+ let start=0;while(off(at(start)))start++;
+ if(start)out.push($("p",{className:"flag",textContent:`🚫 ${off(at(0))[2]}: no term-time sessions today. Back from ${at(start).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}.`}));
+ if(iso(at(start))>TERMS_END)out.push($("p",{className:"flag",textContent:"⚠️ Term dates after August 2027 are not loaded yet, so holidays may not show."}));
+ for(let i=start,n=0,gap;n<5&&i<start+90;i++){
+  const d=at(i), list=SESS.filter(s=>s[0]===d.getDay()), h=off(d);
+  if(list.length&&!h)n++;
+  else if(i>1){if(h&&list.length&&gap!==h){gap=h;out.push($("p",{className:"flag",textContent:"🚫 No sessions: "+h[2]+"."}))}continue}
+  const name=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"});
+  out.push($("h2",{className:"day",textContent:i===0?`Today (${name})`:i===1?`Tomorrow (${name})`:name}));
+  if(!list.length||h){out.push($("p",{textContent:h?"No sessions: "+h[2]+".":"No sessions."}));continue}
+  for(const s of list){
+   const [n,a,drive]=HUB[s[2]], q=encodeURIComponent(n+", "+a);
+   const c=card("hubs",$("span",{className:"tag",textContent:"Ages 0 to 5 · Term time · Weekly"}),$("h2",{textContent:s[1]}),
+    $("p",{},"📍 ",link(n+", "+a,"https://www.google.com/maps/dir/?api=1&destination="+q)),$("p",{textContent:`🚗 ${drive[0]} mi · ${drive[1]} min from Home`}),$("small",{textContent:"Tap for info"}));
+   c.classList.add("tap");c.tabIndex=0;c.onclick=e=>{if(!e.target.closest("a"))pop(s)};c.onkeydown=e=>{if(e.key==="Enter"&&e.target===c)pop(s)};
+   out.push(c);
+  }
+ }
+ return out;
+}
+document.getElementById("pop").onclick=e=>{if(e.target===e.currentTarget)e.currentTarget.close()};
 let map;
 for(const [id,label,c] of TABS){
  const btn=$("button",{textContent:label,id:"b-"+id});btn.style.setProperty("--c",c);btn.onclick=()=>show(id);nav.append(btn);
  const sec=$("section",{id,hidden:true});
  if(id==="now")sec.append(...events());
- else if(id==="map"){const key=$("div",{className:"key"},...TABS.slice(1,-1).filter(t=>S.some(s=>s.c===t[0])).map(t=>{const i=$("i");i.style.background=t[2];return $("span",{},i,t[1])}));sec.append(key,$("div",{id:"map"}))}
+ else if(id==="hubs")sec.append(...hubs());
+ else if(id==="map"){const key=$("div",{className:"key"},...TABS.slice(1,-1).filter(t=>t[0]==="hubs"||S.some(s=>s.c===t[0])).map(t=>{const i=$("i");i.style.background=t[2];return $("span",{},i,t[1])}));sec.append(key,$("div",{id:"map"}))}
  else{const l=S.filter(s=>s.c===id).sort((x,y)=>x.drive[0]-y.drive[0]);sec.append(...(l.length?l.map(place):[$("p",{textContent:"Coming soon."})]))}
  main.append(sec);
 }
@@ -165,6 +218,7 @@ function show(id){
  if(id==="map"&&window.L&&!map){
   map=L.map("map");L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
   S.forEach(s=>L.circleMarker(s.ll,{radius:10,color:"#fff",weight:3,fillColor:col(s.c),fillOpacity:1}).addTo(map).bindPopup($("div",{},$("b",{textContent:s.n}),$("br"),link("Get directions",dir(s,"driving")))));
+  Object.values(HUB).forEach(v=>{const [n,a]=v;L.circleMarker(v.ll,{radius:8,color:"#fff",weight:3,fillColor:col("hubs"),fillOpacity:1}).addTo(map).bindPopup($("div",{},$("b",{textContent:n}),$("br"),link("Get directions","https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(n+", "+a))))});
   map.fitBounds(S.map(s=>s.ll),{padding:[30,30]});
  }
 }
