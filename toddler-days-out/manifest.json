@@ -1,0 +1,14 @@
+{
+  "name": "Little Days Out: Tyneside",
+  "short_name": "Days Out",
+  "description": "Toddler days out around Tyneside",
+  "start_url": "./preview.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FDF8F0",
+  "theme_color": "#2C2416",
+  "icons": [
+    {"src": "../icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "../icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
