@@ -44,7 +44,7 @@ window.EVENTS=[{t:"Enchanted Elf Journey",w:"Whitehouse Farm Centre, near Morpet
 ];
 </script>
 <script>
-const TABS=[["now","⭐ Next 4 weeks","#ff5a5f"],["hubs","🤝 Family Hubs","#3b5bdb"],["soft","🧸 Soft plays","#8e5bd9"],["museum","🚂 Museums & arts","#e8710a"],["swim","🏊 Swimming","#0086d6"],["park","🌳 Town parks","#2e9e4f"],["coast","🏖️ Coast","#00a6a6"],["country","🥾 Country parks","#6a8f1f"],["farm","🐑 Farms & animals","#b7791f"],["heritage","🏰 Heritage & gardens","#c2417a"],["cafe","☕ Cafés","#a0522d"],["map","🗺️ Map","#17324d"]];
+const TABS=[["now","⭐ Next 4 weeks","#ff5a5f"],["hubs","🤝 Family Hubs","#3b5bdb"],["soft","🧸 Soft plays","#8e5bd9"],["museum","🚂 Museums & arts","#e8710a"],["swim","🏊 Swimming","#0086d6"],["park","🌳 Town parks","#2e9e4f"],["coast","🏖️ Coast","#00a6a6"],["country","🥾 Country parks","#6a8f1f"],["farm","🐑 Farms & animals","#b7791f"],["heritage","🏰 Heritage & gardens","#c2417a"],["cafe","☕ Cafés","#a0522d"],["sea","🌊 Seafront cafés","#f2a900"],["map","🗺️ Map","#17324d"]];
 const closed="Closed", all=h=>Array(7).fill(h), wk=(mon,tf,ss)=>[mon,tf,tf,tf,tf,ss,ss], wk2=(w,e)=>[w,w,w,w,w,e,e];
 const S=[
 {c:"park",n:"Northumberland Park",u:"https://www.northtyneside.gov.uk/sport-and-leisure/outdoor-spaces/parks-and-play-sites/northumberland-park-and-play-site",tel:"07976 307 378",tl:"Park Warden",ll:[55.01615,-1.43483],walk:[0.2,5],drive:[0.6,2],
@@ -170,6 +170,20 @@ p:["Child: £8.95 (review, not confirmed)"],pu:"Price is from a Google review, n
 o:"Hours from Google. A directory lists Mon to Sat 09:00 - 18:00 and Sun 10:30 - 17:00.",
 f:"CHECK: hours conflict between Google and a directory, and the price is only from a review. Google rates this lower than the Gosforth branch (3.2 stars). Reviews mention an overcrowded play area, broken toys, food prices, and a gap in the soft play floor where two toddlers fell; check the area is safe for a 2 year old before paying. Fenwick's page was not fully readable, and the phone number on Google is Fenwick's general line, so there is no call button.",
 y:[[0,0,"All year","Check Christmas opening"]],i:[]},
+{c:"sea",n:"Crusoe's, Longsands",u:"https://visitnorthtyneside.com/venues/venue/crusoes/",tel:"0191 296 4152",tl:"Call",ll:[55.0234094,-1.4251118],walk:[0.6,14],drive:[0.8,4],
+d:"Beach cafe on the south end of Longsands with indoor and outdoor tables, sea views, highchairs and a kids' menu. No play area of its own: Tynemouth Park (see Town parks) is just above the beach.",
+age:"No entry charge. A kids' menu is listed by one directory, with no prices found. Highchairs are listed.",
+p:["Entry: none","Kids' menu: price not found"],pu:"Check the menu on the day.",k:"Paid car parking (North Tyneside tourism site). Walk-in only, no bookings.",hl:"Cafe",h:["09:00 - 17:00","09:00 - 17:00","09:00 - 17:00","09:00 - 17:00","09:00 - 17:00","08:30 - 17:00","08:30 - 17:00"],
+o:"Closes at 17:00. The street food restaurant next door opens later (12:00 to 22:00 per a directory).",
+f:"CHECK: weekend opening is 08:30 on Google but 09:00 on the North Tyneside tourism page. The kids' menu and highchairs come from third-party directories only. Phone number is on Google and a second directory.",
+y:[[0,0,"All year","Open daily. Check for Christmas and New Year closures"]],i:[]},
+{c:"sea",n:"Beaches & Cream, Cullercoats Bay",u:"https://www.visitnorthtyneside.com/venues/venue/beaches-cream",ll:[55.0351001,-1.4332254],drive:[1.4,4],
+d:"Cafe and ice cream parlour with a terrace above Cullercoats Bay. Beverley Terrace Playsite, a small play area for babies and toddlers with swings and a sand pit, is about 300 m south on the map. I have not measured the walk.",
+age:"No entry charge. No kids' menu or toddler offer found for this cafe. The playsite is free and reviewers describe it as aimed at babies and toddlers.",
+p:["Entry: none","Playsite: free"],pu:"Cafe prices not found.",k:"Free spaces near the beach are limited and cost is not confirmed.",hl:"Cafe",h:all("09:00 - 16:30"),
+o:"Orders are taken at an outside window, which can mean a wait on busy days (a review).",
+f:"CHECK: hours are from Google only and may be shorter in winter. No kids' menu found. Phone number is on one source only, so it is left off. The playsite link to this cafe is my pairing from the map, not something the cafe says.",
+y:[[0,0,"All year","Check winter hours before a trip"]],i:[]},
 {c:"soft",n:"Kiki's Kabin",u:"https://www.kikiskabin.co.uk/contact/",bk:"https://www.kikiskabin.co.uk/book-online/",tel:"0191 296 4944",ll:[55.01203,-1.44481],walk:[0.7,16],drive:[0.9,3],
 d:"Large soft play and café in a former church, with a multi-level frame, toddler areas and a bouncy castle. Ages 0 to 12. 34 Albion Road.",
 p:["6 months to 3 years, Tue to Fri: £4.75", "6 months to 3 years, weekends and school holidays: £6", "Over 4s: £7", "Baby sensory: £4", "Adults: £1"],k:"Not confirmed.",h:wk(closed,"10:00 - 17:45","10:00 - 15:45"),f:"Checked against its own page on 6 December 2026. Toddler mornings run Tue to Fri 10:00 to 15:00 (the page writes 3:00). Last entry at weekends is 14:00. Parties can close the play area early, so check its Exclusive Closures page.",age:"£4.75 Tuesday to Friday, £6 weekends and school holidays, plus £1 per adult. Has separate toddler areas.",y:[[0,0,"All year","Indoors. Closed Mondays on the current listing"]],i:[]},
