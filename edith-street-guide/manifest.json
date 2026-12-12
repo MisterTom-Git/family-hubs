@@ -1,7 +1,7 @@
 {
-  "name": "Guide",
-  "short_name": "Guide",
-  "description": "North Shields area guide",
+  "name": "Home Guide",
+  "short_name": "Home Guide",
+  "description": "Home Guide",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
